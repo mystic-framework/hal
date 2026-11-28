@@ -15,7 +15,7 @@
 /// ------------------------------------------------------------------------------------------------
 /// @file compiler_detection.cppm
 /// @brief This file contains functions exposing compiler detection macros as constexpr functions,
-/// allowing for compile-time evaluation of the OS.
+/// allowing for compile-time evaluation of the compiler.
 /// @author thedevmystic (Surya) <thedevmystic@gmail>
 /// @license Apache-2.0
 ///
@@ -43,7 +43,7 @@ namespace mystic::hal {
 
 // @brief Enum representing different compilers.
 export enum class Compiler : MYSTIC_INT8 {
-  kUnknown = 0,  ///< Represents the Microsoft Visual C++ compiler.
+  kUnknown = 0,  ///< Represents unknown compiler.
   kMsvc,         ///< Represents the Microsoft Visual C++ compiler.
   kClang,        ///< Represents the Clang compiler.
   kGcc,          ///< Represents the GNU Compiler Collection.
