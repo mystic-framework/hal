@@ -15,11 +15,12 @@
 /// ------------------------------------------------------------------------------------------------
 /// @file os_detection.test.cpp
 /// @brief This file contains unit tests for the os detection module.
-/// @author thedevmystic (Surya) <thedevmystic@gmail
+/// @author thedevmystic (Surya) <thedevmystic@gmail.com>
 /// @license Apache-2.0
 /// ------------------------------------------------------------------------------------------------
 
 import mystic.hal.os_detection;
+import mystic.hal.detail;
 
 #include <string>
 #include <type_traits>
@@ -41,9 +42,9 @@ TEST_CASE("ToString() functions return expected strings.",
                                mystic::hal::OperatingSystem::kLinux,
                                mystic::hal::OperatingSystem::kUnknown}));
 
-    const char* os_str = ToString(os);
-    REQUIRE(os_str != nullptr);
-    REQUIRE_FALSE(std::string(os_str).empty());
+    auto os_str = ToString(os);
+    REQUIRE_FALSE(os_str.Empty());
+    REQUIRE_FALSE(std::string(os_str.CStr()).empty());
   }
 
   SECTION("WindowsVariant enum") {
@@ -61,9 +62,9 @@ TEST_CASE("ToString() functions return expected strings.",
                                     mystic::hal::WindowsVariant::kWindowsServer2025,
                                     mystic::hal::WindowsVariant::kOther}));
 
-    const char* variant_str = ToString(variant);
-    REQUIRE(variant_str != nullptr);
-    REQUIRE_FALSE(std::string(variant_str).empty());
+    auto variant_str = ToString(variant);
+    REQUIRE_FALSE(variant_str.Empty());
+    REQUIRE_FALSE(std::string(variant_str.CStr()).empty());
   }
 
   SECTION("LinuxVariant enum") {
@@ -87,47 +88,69 @@ TEST_CASE("ToString() functions return expected strings.",
                                     mystic::hal::LinuxVariant::kNixOS,
                                     mystic::hal::LinuxVariant::kOther}));
 
-    const char* variant_str = ToString(variant);
-    REQUIRE(variant_str != nullptr);
-    REQUIRE_FALSE(std::string(variant_str).empty());
+    auto variant_str = ToString(variant);
+    REQUIRE_FALSE(variant_str.Empty());
+    REQUIRE_FALSE(std::string(variant_str.CStr()).empty());
   }
 
   SECTION("OperatingSystemVersion struct") {
     mystic::hal::OperatingSystemVersion version{.major = 1, .minor = 2, .patch = 3, .build = 4};
-    const char* version_str = ToString(version);
+    auto version_str = ToString(version);
 
+    REQUIRE_FALSE(version_str.Empty());
 #if MYSTIC_OS == MYSTIC_OS_WINDOWS
     // On Windows, we expect string to be in the format "major.minor.build"
-    REQUIRE(std::string(version_str) == "1.2.4");
+    REQUIRE(std::string(version_str.CStr()) == "1.2.4");
 #else
     // On Linux, we expect string to be in the format "major.minor.patch"
-    REQUIRE(std::string(version_str) == "1.2.3");
+    REQUIRE(std::string(version_str.CStr()) == "1.2.3");
 #endif
   }
 
   SECTION("OperatingSystemInfo struct") {
 #if MYSTIC_OS == MYSTIC_OS_WINDOWS
-    mystic::hal::OperatingSystemInfo windows_info(
-        mystic::hal::OperatingSystem::kWindows,
-        static_cast<mystic::hal::OperatingSystemVariant>(mystic::hal::WindowsVariant::kWindows10),
-        mystic::hal::OperatingSystemVersion{.major = 10, .minor = 0, .patch = 0, .build = 19042});
-    const char* windows_info_str = ToString(windows_info);
+    mystic::hal::OperatingSystemInfo windows_info{
+        .os = mystic::hal::OperatingSystem::kWindows,
+        .variant = static_cast<mystic::hal::OperatingSystemVariant>(
+            mystic::hal::WindowsVariant::kWindows10),
+        .version = {.major = 10, .minor = 0, .patch = 0, .build = 19042},
+    };
+    auto windows_info_str = ToString(windows_info);
 
-    REQUIRE(windows_info_str != nullptr);
-    REQUIRE_FALSE(std::string(windows_info_str).empty());
-    REQUIRE(std::string(windows_info_str) == "Windows (Windows 10) Version: 10.0.19042");
+    REQUIRE_FALSE(windows_info_str.Empty());
+    REQUIRE(std::string(windows_info_str.CStr()) == "Windows (Windows 10) Version: 10.0.19042");
 #else
-    mystic::hal::OperatingSystemInfo linux_info(
-        mystic::hal::OperatingSystem::kLinux,
-        static_cast<mystic::hal::OperatingSystemVariant>(mystic::hal::LinuxVariant::kUbuntu),
-        mystic::hal::OperatingSystemVersion{.major = 20, .minor = 4, .patch = 1, .build = 0});
-    const char* linux_info_str = ToString(linux_info);
+    mystic::hal::OperatingSystemInfo linux_info{
+        .os = mystic::hal::OperatingSystem::kLinux,
+        .variant =
+            static_cast<mystic::hal::OperatingSystemVariant>(mystic::hal::LinuxVariant::kUbuntu),
+        .version = {.major = 20, .minor = 4, .patch = 1, .build = 0},
+    };
+    auto linux_info_str = ToString(linux_info);
 
-    REQUIRE(linux_info_str != nullptr);
-    REQUIRE_FALSE(std::string(linux_info_str).empty());
-    REQUIRE(std::string(linux_info_str) == "Linux (Ubuntu) Version: 20.4.1");
+    REQUIRE_FALSE(linux_info_str.Empty());
+    REQUIRE(std::string(linux_info_str.CStr()) == "Linux (Ubuntu) Version: 20.4.1");
 #endif
   }
+}
+
+TEST_CASE("ToString() is usable in constant expressions.",
+          "[mystic][hal][os_detection][to_string_constexpr]") {
+  using mystic::hal::ToString;
+  using mystic::hal::detail::InternalString;
+
+  static_assert(ToString(mystic::hal::OperatingSystem::kWindows) == InternalString("Windows"));
+  static_assert(ToString(mystic::hal::OperatingSystem::kLinux) == InternalString("Linux"));
+
+  constexpr mystic::hal::OperatingSystemVersion kVersion{
+      .major = 1, .minor = 2, .patch = 3, .build = 4};
+#if MYSTIC_OS == MYSTIC_OS_WINDOWS
+  static_assert(ToString(kVersion) == InternalString("1.2.4"));
+#else
+  static_assert(ToString(kVersion) == InternalString("1.2.3"));
+#endif
+
+  SUCCEED("Compile-time checks passed.");
 }
 
 TEST_CASE("OperatingSystemVariant alias resolves correctly based on OS.",
@@ -142,6 +165,7 @@ TEST_CASE("OperatingSystemVariant alias resolves correctly based on OS.",
   static_assert(std::is_same_v<mystic::hal::OperatingSystemVariant, mystic::hal::LinuxVariant>,
                 "OperatingSystemVariant should alias to LinuxVariant on non-Windows OS.");
 #endif
+  SUCCEED("OperatingSystemVariant alias resolves correctly based on OS.");
 }
 
 TEST_CASE("Correct OperatingSystem enum is returned at compile time.",
@@ -168,7 +192,7 @@ TEST_CASE("Compile-time and runtime OS detection are consistent.",
 
 TEST_CASE("OperatingSystemInfo struct initializes correctly.",
           "[mystic][hal][os_detection][os_info_init]") {
-  // Default constructor should initialize to unknown values.
+  // Default initialization should produce unknown/zeroed values.
   mystic::hal::OperatingSystemInfo info_default;
   REQUIRE(info_default.os == mystic::hal::OperatingSystem::kUnknown);
   REQUIRE(info_default.variant == static_cast<mystic::hal::OperatingSystemVariant>(0));
@@ -177,13 +201,14 @@ TEST_CASE("OperatingSystemInfo struct initializes correctly.",
   REQUIRE(info_default.version.patch == 0);
   REQUIRE(info_default.version.build == 0);
 
-  // Parameterized constructor should initialize to provided values (Differ due to Variant
-  // aliasing).
+  // Designated initializers should populate fields as provided (differ due to Variant aliasing).
 #if MYSTIC_OS == MYSTIC_OS_WINDOWS
-  mystic::hal::OperatingSystemInfo info(
-      mystic::hal::OperatingSystem::kWindows,
-      static_cast<mystic::hal::OperatingSystemVariant>(mystic::hal::WindowsVariant::kWindows10),
-      mystic::hal::OperatingSystemVersion{.major = 10, .minor = 0, .patch = 0, .build = 19042});
+  mystic::hal::OperatingSystemInfo info{
+      .os = mystic::hal::OperatingSystem::kWindows,
+      .variant =
+          static_cast<mystic::hal::OperatingSystemVariant>(mystic::hal::WindowsVariant::kWindows10),
+      .version = {.major = 10, .minor = 0, .patch = 0, .build = 19042},
+  };
 
   REQUIRE(info.os == mystic::hal::OperatingSystem::kWindows);
   REQUIRE(info.variant == static_cast<mystic::hal::OperatingSystemVariant>(
@@ -193,10 +218,12 @@ TEST_CASE("OperatingSystemInfo struct initializes correctly.",
   REQUIRE(info.version.patch == 0);
   REQUIRE(info.version.build == 19042);
 #else
-  mystic::hal::OperatingSystemInfo info(
-      mystic::hal::OperatingSystem::kLinux,
-      static_cast<mystic::hal::OperatingSystemVariant>(mystic::hal::LinuxVariant::kUbuntu),
-      mystic::hal::OperatingSystemVersion{.major = 20, .minor = 4, .patch = 1, .build = 0});
+  mystic::hal::OperatingSystemInfo info{
+      .os = mystic::hal::OperatingSystem::kLinux,
+      .variant =
+          static_cast<mystic::hal::OperatingSystemVariant>(mystic::hal::LinuxVariant::kUbuntu),
+      .version = {.major = 20, .minor = 4, .patch = 1, .build = 0},
+  };
 
   REQUIRE(info.os == mystic::hal::OperatingSystem::kLinux);
   REQUIRE(info.variant ==
@@ -258,4 +285,7 @@ TEST_CASE("GetOperatingSystemInfo() returns a valid info struct.",
   REQUIRE(info.version.minor >= 0);
   REQUIRE(info.version.patch >= 0);
   REQUIRE(info.version.build >= 0);
+
+  // The string form must always be non-empty.
+  REQUIRE_FALSE(mystic::hal::ToString(info).Empty());
 }

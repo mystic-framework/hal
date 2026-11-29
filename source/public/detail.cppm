@@ -21,67 +21,201 @@
 
 module;
 
-#include <cstring>
+#include "hal/platform_ints.hpp"
+#include "hal/hal_export_marker.hpp"
 
 export module mystic.hal.detail;
 
 namespace mystic::hal::detail {
+
+export constexpr MYSTIC_SIZE Strlen(const char* str) noexcept {
+  if (str == nullptr) {
+    return 0;
+  }
+  MYSTIC_SIZE length = 0;
+  while (str[length] != '\0') {
+    ++length;
+  }
+  return length;
+}
+
+export constexpr bool Strcmp(const char* str1, const char* str2) noexcept {
+  if (str1 == nullptr || str2 == nullptr) {
+    return false;
+  }
+  while (*str1 && (*str1 == *str2)) {
+    ++str1;
+    ++str2;
+  }
+  return *str1 == *str2;
+}
 
 /// @brief Helper function to check if a string starts with a given prefix
 /// @param str The string to check.
 /// @param prefix The prefix to look for.
 /// @return True if `str` starts with `prefix`, false otherwise.
 export constexpr bool StartsWith(const char* str, const char* prefix) noexcept {
-  return std::strncmp(str, prefix, std::strlen(prefix)) == 0;
+  if (str == nullptr || prefix == nullptr) {
+    return false;
+  }
+  for (; *prefix != '\0'; ++str, ++prefix) {
+    if (*str != *prefix) {
+      return false;
+    }
+  }
+  return true;
 }
 
-/// @brief Helper function to write an integer to a buffer and return the new buffer position.
-/// @param buffer The buffer to write to.
-/// @param value The integer value to write.
-/// @return Pointer to the position in the buffer after the written integer.
-export constexpr char* WriteInt(char* buffer, int value) noexcept {
-  if (value == 0) {
-    *buffer++ = '0';
-    return buffer;
+/// @brief Internal string representation.
+/// This is a lightweight string representation for HAL module.
+///
+/// `InternalString` doesn't have a << overload for std::cout, so we use CStr() to get the
+/// underlying buffer. Prefer using auto for it since the type is long and verbose.
+/// For actual string type, see Container Module's mystic::String.
+export template <MYSTIC_SIZE Capacity>
+class MYSTIC_HAL_INTERNAL_EXPORT InternalStringImpl {
+  static_assert(Capacity > 1, "Capacity must be greater than 1.");
+
+ private:
+  char buffer_[Capacity]{};  // NOLINT(modernize-avoid-c-arrays)
+  MYSTIC_SIZE length_{0};
+
+  /// @brief Helper function to append bytes to the internal buffer.
+  /// @param bytes The bytes to append.
+  /// @param count The number of bytes to append.
+  /// @return Reference to the current InternalStringImpl object.
+  constexpr InternalStringImpl& AppendBytes(const char* bytes, MYSTIC_SIZE count) noexcept {
+    if (bytes && count > 0) {
+      // When buffer is already full, we cannot append any more bytes
+      if (length_ >= Capacity - 1) {
+        return *this;
+      }
+
+      // Calculate the remaining space in the buffer, accounting for the null terminator
+      MYSTIC_SIZE remaining_space = Capacity - 1 - length_;
+      count = (count < remaining_space) ? count : remaining_space;
+
+      // Write the bytes to the buffer and update the length (truncate if necessary)
+      for (MYSTIC_SIZE i = 0; i < count; ++i) {
+        buffer_[length_++] = bytes[i];
+      }
+      buffer_[length_] = '\0';  // Null-terminate
+    }
+
+    return *this;
   }
 
-  // Handle negative values
-  if (value < 0) {
-    *buffer++ = '-';
-    value = -value;
+ public:
+  /// @brief Default constructor.
+  constexpr InternalStringImpl() noexcept = default;
+
+  /// @brief Constructor from a C-style string.
+  /// @param str The C-style string to initialize from.
+  // NOLINTNEXTLINE(google-explicit-constructor)
+  constexpr InternalStringImpl(const char* str) noexcept : InternalStringImpl() { Append(str); }
+
+  /// @brief Constructor from an integer.
+  /// @param value The integer value to initialize from.
+  // NOLINTNEXTLINE(google-explicit-constructor)
+  constexpr InternalStringImpl(int value) noexcept : InternalStringImpl() { Append(value); }
+
+  /// @brief Returns the C-style string representation.
+  /// @return Pointer to the internal buffer.
+  constexpr const char* CStr() const noexcept { return buffer_; }
+
+  /// @brief Returns the length of the string.
+  /// @return Length of the string.
+  constexpr MYSTIC_SIZE Length() const noexcept { return length_; }
+
+  /// @brief Checks if the string is empty.
+  /// @return True if the string is empty, false otherwise.
+  constexpr bool Empty() const noexcept { return length_ == 0; }
+
+  /// @brief Appends a C-style string to the internal string.
+  /// @param str The C-style string to append.
+  /// @return Reference to the current InternalStringImpl object.
+  constexpr InternalStringImpl& Append(const char* str) noexcept {
+    return AppendBytes(str, Strlen(str));
   }
 
-  char temp[12];  // Enough to hold int max value. NOLINT(modernize-avoid-c-arrays)
-  int pos = 0;
+  /// @brief Appends an integer to the internal string.
+  /// @param value The integer value to append.
+  /// @return Reference to the current InternalStringImpl object.
+  constexpr InternalStringImpl& Append(int value) noexcept {
+    // Temporary buffer to hold the string representation of the integer
+    char temp[12];  // NOLINT(modernize-avoid-c-arrays)
+    MYSTIC_SIZE index = 0;
 
-  while (value > 0) {
-    temp[pos++] = static_cast<char>('0' + (value % 10));
-    value /= 10;
+    // Handle negative values and convert to unsigned for processing
+    unsigned int magnitude = 0;
+    if (value < 0) {
+      temp[index++] = '-';
+      magnitude = static_cast<unsigned int>(-(value + 1)) + 1U;
+    } else {
+      magnitude = static_cast<unsigned int>(value);
+    }
+
+    if (magnitude == 0) {
+      temp[index++] = '0';
+      return AppendBytes(temp, index);
+    }
+
+    // Convert the magnitude to string in reverse order
+    MYSTIC_SIZE start_index = index;
+    while (magnitude > 0) {
+      temp[index++] = static_cast<char>('0' + (magnitude % 10));
+      magnitude /= 10;
+    }
+
+    // Reverse the digits to get the correct order
+    for (MYSTIC_SIZE i = start_index, j = index - 1; i < j; ++i, --j) {
+      char tmp = temp[i];
+      temp[i] = temp[j];
+      temp[j] = tmp;
+    }
+
+    return AppendBytes(temp, index);
   }
 
-  // Reverse the digits into the buffer
-  for (int i = pos - 1; i >= 0; --i) {
-    *buffer++ = temp[i];
+  /// @brief Appends a character to the internal string.
+  /// @param a The character to append.
+  /// @return Reference to the current InternalStringImpl object.
+  constexpr InternalStringImpl& Append(char a) noexcept { return AppendBytes(&a, 1); }
+
+  /// @brief Appends another InternalStringImpl to the current string.
+  /// @param other The other InternalStringImpl to append.
+  /// @return Reference to the current InternalStringImpl object.
+  constexpr InternalStringImpl& Append(const InternalStringImpl& other) noexcept {
+    return AppendBytes(other.buffer_, other.length_);
   }
 
-  return buffer;
-}
-
-/// @brief Helper function to append a string to a buffer safely.
-/// @param dest The destination buffer where the string will be appended.
-/// @param end The end of the destination buffer (one past the last valid position).
-/// @param src The source string to append.
-/// @return Pointer to the position in the destination buffer after the appended string.
-export constexpr char* AppendString(char* dest, const char* end, const char* src) noexcept {
-  if (dest == nullptr || src == nullptr) {
-    return dest;  // Return the original buffer if either is null
+  /// @brief Clears the internal string.
+  /// @return Reference to the current InternalStringImpl object.
+  constexpr InternalStringImpl& Clear() noexcept {
+    length_ = 0;
+    buffer_[0] = '\0';
+    return *this;
   }
 
-  while (*src != '\0' && dest < end) {
-    *dest++ = *src++;
+  /// @brief Equality operator to compare two InternalStringImpl objects.
+  /// @param other The other InternalStringImpl object to compare with.
+  /// @return True if both strings are equal, false otherwise.
+  constexpr bool operator==(const InternalStringImpl& other) const noexcept {
+    if (length_ != other.length_) {
+      return false;
+    }
+    return Strcmp(buffer_, other.buffer_);
   }
 
-  return dest;
-}
+  /// @brief Inequality operator to compare two InternalStringImpl objects.
+  /// @param other The other InternalStringImpl object to compare with.
+  /// @return True if both strings are not equal, false otherwise.
+  constexpr bool operator!=(const InternalStringImpl& other) const noexcept {
+    return !(*this == other);
+  }
+};
+
+/// @brief Default internal string representation with a capacity of 64 characters.
+export using InternalString = InternalStringImpl<64>;
 
 }  // namespace mystic::hal::detail

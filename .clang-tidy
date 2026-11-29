@@ -75,9 +75,9 @@ CheckOptions:
 
   # --- Short names that are normal in engine/math code ---
   - key: readability-identifier-length.IgnoredVariableNames
-    value: '^(x|y|z|w|u|v|r|g|b|a|i|j|k|n|t|dt|id|os|fd)$'
+    value: '^(x|y|z|w|u|v|r|g|b|a|c|d|e|f|i|j|k|n|t|dt|id|os|fd)$'
   - key: readability-identifier-length.IgnoredParameterNames
-    value: '^(x|y|z|w|u|v|r|g|b|a|i|j|k|n|t|dt|id|os|fd)$'
+    value: '^(x|y|z|w|u|v|r|g|b|a|c|d|e|f|i|j|k|n|t|dt|id|os|fd)$'
 
   # --- Naming ---
   - key: readability-identifier-naming.IgnoreMainLikeFunctions

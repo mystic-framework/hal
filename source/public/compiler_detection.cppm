@@ -63,12 +63,22 @@ export struct MYSTIC_HAL_INTERNAL_EXPORT CompilerVersion {
   int patch = 0;  ///< Patch version number.
 };
 
+/// @brief Compiler information struct that holds the compiler type and version.
+export struct MYSTIC_HAL_INTERNAL_EXPORT CompilerInfo {
+  Compiler compiler = Compiler::kUnknown;
+  CompilerVersion version = {
+      .major = 0,
+      .minor = 0,
+      .patch = 0,
+  };
+};
+
 /// --- String Conversion Functions ---
 
 /// @brief Converts a Compiler enum value to its corresponding string representation.
 /// @param compiler The Compiler enum value to convert.
 /// @return A string representation of the compiler.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr const char* ToString(Compiler compiler) {
+export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString ToString(Compiler compiler) {
   switch (compiler) {
     case Compiler::kMsvc:
       return "MSVC";
@@ -86,16 +96,27 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr const char* ToString(Compiler compil
 /// @brief Converts a CompilerVersion struct to its corresponding string representation.
 /// @param version The CompilerVersion struct to convert.
 /// @return A string representation of the compiler version in the format "Major.Minor.Patch
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr const char* ToString(const CompilerVersion& version) {
-  thread_local char buffer[32];  // NOLINT(modernize-avoid-c-arrays)
-  char* ptr = buffer;
-  ptr = detail::WriteInt(ptr, version.major);
-  *ptr++ = '.';
-  ptr = detail::WriteInt(ptr, version.minor);
-  *ptr++ = '.';
-  ptr = detail::WriteInt(ptr, version.patch);
-  *ptr = '\0';
-  return buffer;
+export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString ToString(
+    const CompilerVersion& version) {
+  detail::InternalString result;
+  result.Append(version.major);
+  result.Append('.');
+  result.Append(version.minor);
+  result.Append('.');
+  result.Append(version.patch);
+  return result;
+}
+
+/// @brief Converts a CompilerInfo struct to its corresponding string representation.
+/// @param info The CompilerInfo struct to convert.
+/// @return A string representation of the compiler information in the format "Compiler Version".
+export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString ToString(
+    const CompilerInfo& info) {
+  detail::InternalString result;
+  result.Append(ToString(info.compiler));
+  result.Append(" Version: ");
+  result.Append(ToString(info.version));
+  return result;
 }
 
 namespace compile_time {
@@ -124,6 +145,15 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr CompilerVersion GetCompilerVersion()
       .minor = MYSTIC_COMPILER_VERSION_MINOR,
       .patch = MYSTIC_COMPILER_VERSION_PATCH,
   };
+}
+
+/// @brief Returns the detected compiler information at compile time.
+/// @return The detected compiler information as a CompilerInfo struct.
+export MYSTIC_HAL_INTERNAL_EXPORT constexpr CompilerInfo GetCompilerInfo() {
+  CompilerInfo info;
+  info.compiler = GetCompiler();
+  info.version = GetCompilerVersion();
+  return info;
 }
 
 /// @brief Returns the detected full compiler version integer at compile time.

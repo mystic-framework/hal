@@ -118,24 +118,14 @@ export struct MYSTIC_HAL_INTERNAL_EXPORT OperatingSystemVersion {
 
 /// @brief Operating system information.
 export struct MYSTIC_HAL_INTERNAL_EXPORT OperatingSystemInfo {
-  OperatingSystem os;              ///< The operating system type.
-  OperatingSystemVariant variant;  ///< The operating system variant.
-  OperatingSystemVersion version;  ///< The operating system version.
-
-  /// @brief Default constructor initializing to unknown values.
-  OperatingSystemInfo()
-      : os(OperatingSystem::kUnknown),
-        variant(static_cast<OperatingSystemVariant>(0)),
-        version({.major = 0, .minor = 0, .patch = 0, .build = 0}) {}
-
-  /// @brief Constructor to initialize the OperatingSystemInfo.
-  /// @param os The operating system type.
-  /// @param version The operating system version.
-  /// @param variant The operating system variant.
-  OperatingSystemInfo(OperatingSystem os,
-                      OperatingSystemVariant variant,
-                      OperatingSystemVersion version)
-      : os(os), variant(variant), version(version) {}
+  OperatingSystem os = OperatingSystem::kUnknown;
+  OperatingSystemVariant variant = static_cast<OperatingSystemVariant>(0);
+  OperatingSystemVersion version = {
+      .major = 0,
+      .minor = 0,
+      .patch = 0,
+      .build = 0,
+  };
 };
 
 /// --- String Conversion Functions ---
@@ -143,7 +133,8 @@ export struct MYSTIC_HAL_INTERNAL_EXPORT OperatingSystemInfo {
 /// @brief Converts the OperatingSystem enum to a string representation.
 /// @param os The operating system enum value.
 /// @return A string representation of the operating system.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr const char* ToString(OperatingSystem os) noexcept {
+export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString ToString(
+    OperatingSystem os) noexcept {
   switch (os) {
     case OperatingSystem::kWindows:
       return "Windows";
@@ -160,7 +151,8 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr const char* ToString(OperatingSystem
 /// @brief Converts the WindowsVariant enum to a string representation.
 /// @param variant The Windows variant enum value.
 /// @return A string representation of the Windows variant.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr const char* ToString(WindowsVariant variant) noexcept {
+export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString ToString(
+    WindowsVariant variant) noexcept {
   switch (variant) {
     case WindowsVariant::kWindows7:
       return "Windows 7";
@@ -195,7 +187,8 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr const char* ToString(WindowsVariant 
 /// @brief Converts the LinuxVariant enum to a string representation.
 /// @param variant The Linux variant enum value.
 /// @return A string representation of the Linux variant.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr const char* ToString(LinuxVariant variant) noexcept {
+export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString ToString(
+    LinuxVariant variant) noexcept {
   switch (variant) {
     case LinuxVariant::kDebian:
       return "Debian";
@@ -242,42 +235,37 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr const char* ToString(LinuxVariant va
 /// @brief Converts the OperatingSystemVersion struct to a string representation.
 /// @param version The OperatingSystemVersion struct.
 /// @return A string representation of the operating system version.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr const char* ToString(
+export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString ToString(
     const OperatingSystemVersion& version) noexcept {
-  thread_local char buffer[32];  // NOLINT(modernize-avoid-c-arrays)
-  char* ptr = buffer;
-  ptr = detail::WriteInt(ptr, version.major);
-  *ptr++ = '.';
-  ptr = detail::WriteInt(ptr, version.minor);
-  *ptr++ = '.';
+  detail::InternalString result;
+  result.Append(version.major);
+  result.Append('.');
+  result.Append(version.minor);
+  result.Append('.');
 #if MYSTIC_OS == MYSTIC_OS_WINDOWS
   // Windows uses build numbers and doesn't include patch numbers.
-  ptr = detail::WriteInt(ptr, version.build);
+  result.Append(version.build);
 #else
   // Linux uses patch numbers and doesn't include build numbers.
-  ptr = detail::WriteInt(ptr, version.patch);
+  result.Append(version.patch);
 #endif
-  *ptr = '\0';
-  return buffer;
+  return result;
 }
 
 /// @brief Converts the OperatingSystemInfo struct to a string representation.
 /// @param info The OperatingSystemInfo struct.
 /// @return A string representation of the operating system information.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr const char* ToString(
+export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString ToString(
     const OperatingSystemInfo& info) noexcept {
-  thread_local char buffer[128];  // NOLINT(modernize-avoid-c-arrays)
-  char* ptr = buffer;
-  const char* end = buffer + sizeof(buffer) - 1;  // Reserve space for null terminator
+  detail::InternalString result;
 
-  ptr = detail::AppendString(ptr, end, ToString(info.os));
-  ptr = detail::AppendString(ptr, end, " (");
-  ptr = detail::AppendString(ptr, end, ToString(info.variant));
-  ptr = detail::AppendString(ptr, end, ") Version: ");
-  ptr = detail::AppendString(ptr, end, ToString(info.version));
-  *ptr = '\0';
+  result.Append(ToString(info.os));
+  result.Append(" (");
+  result.Append(ToString(info.variant));
+  result.Append(") Version: ");
+  result.Append(ToString(info.version));
 
-  return buffer;
+  return result;
 }
 
 namespace compile_time {
