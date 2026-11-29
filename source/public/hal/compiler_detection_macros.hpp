@@ -41,21 +41,18 @@
 /// Compiler detection
 /// This section sets the following macros:
 /// MYSTIC_COMPILER: The detected compiler (one of the above tags).
-/// MYSTIC_COMPILER_NAME: The name of the detected compiler as a string literal.
 /// MYSTIC_COMPILER_VERSION: The version of the detected compiler as a string literal.
 /// MYSTIC_COMPILER_VERSION_MAJOR: The major version of the detected compiler.
 /// MYSTIC_COMPILER_VERSION_MINOR: The minor version of the detected compiler.
 /// MYSTIC_COMPILER_VERSION_PATCH: The patch version of the detected compiler.
 #if defined(_MSC_VER)
 #  define MYSTIC_COMPILER MYSTIC_COMPILER_MSVC
-#  define MYSTIC_COMPILER_NAME "MSVC"
 #  define MYSTIC_COMPILER_VERSION _MSC_FULL_VER
 #  define MYSTIC_COMPILER_VERSION_MAJOR (_MSC_FULL_VER / 10000000)
 #  define MYSTIC_COMPILER_VERSION_MINOR ((_MSC_FULL_VER / 100000) % 100)
 #  define MYSTIC_COMPILER_VERSION_PATCH (_MSC_FULL_VER % 100000)
 #elif defined(__clang__)
 #  define MYSTIC_COMPILER MYSTIC_COMPILER_CLANG
-#  define MYSTIC_COMPILER_NAME "Clang"
 #  define MYSTIC_COMPILER_VERSION \
     (__clang_major__ * 10000 + __clang_minor__ * 100 + __clang_patchlevel__)
 #  define MYSTIC_COMPILER_VERSION_MAJOR __clang_major__
@@ -63,21 +60,18 @@
 #  define MYSTIC_COMPILER_VERSION_PATCH __clang_patchlevel__
 #elif defined(__GNUC__) || defined(__GNUG__)
 #  define MYSTIC_COMPILER MYSTIC_COMPILER_GCC
-#  define MYSTIC_COMPILER_NAME "GCC"
 #  define MYSTIC_COMPILER_VERSION (__GNUC__ * 10000 + __GNUC_MINOR__ * 100 + __GNUC_PATCHLEVEL__)
 #  define MYSTIC_COMPILER_VERSION_MAJOR __GNUC__
 #  define MYSTIC_COMPILER_VERSION_MINOR __GNUC_MINOR__
 #  define MYSTIC_COMPILER_VERSION_PATCH __GNUC_PATCHLEVEL__
 #elif defined(__INTEL_COMPILER)
 #  define MYSTIC_COMPILER MYSTIC_COMPILER_INTEL
-#  define MYSTIC_COMPILER_NAME "Intel"
 #  define MYSTIC_COMPILER_VERSION __INTEL_LLVM_COMPILER
 #  define MYSTIC_COMPILER_VERSION_MAJOR (__INTEL_LLVM_COMPILER / 10000)
 #  define MYSTIC_COMPILER_VERSION_MINOR ((__INTEL_LLVM_COMPILER / 100) % 100)
 #  define MYSTIC_COMPILER_VERSION_PATCH (__INTEL_LLVM_COMPILER % 100)
 #else
 #  define MYSTIC_COMPILER MYSTIC_COMPILER_UNKNOWN
-#  define MYSTIC_COMPILER_NAME "Unknown"
 #  define MYSTIC_COMPILER_VERSION 0
 #  define MYSTIC_COMPILER_VERSION_MAJOR 0
 #  define MYSTIC_COMPILER_VERSION_MINOR 0
@@ -89,7 +83,8 @@
 /// MYSTIC_ALLOW_UNKNOWN_COMPILERS is defined.
 #if MYSTIC_COMPILER == MYSTIC_COMPILER_UNKNOWN && !defined(MYSTIC_ALLOW_UNKNOWN_COMPILERS)
 #  error \
-      "[MYSTIC] - HAL - Unknown compiler detected. Either use a supported compiler or define MYSTIC_ALLOW_UNKNOWN_COMPILERS to bypass this check."
+      "[MYSTIC] - HAL - Unknown compiler detected. " \
+      "Either use a supported compiler or define MYSTIC_ALLOW_UNKNOWN_COMPILERS to bypass this check."
 #endif
 
 #endif  // MYSTIC_HAL_PUBLIC_HAL_COMPILER_DETECTION_MACROS_HPP_
