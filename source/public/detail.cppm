@@ -78,6 +78,11 @@ export constexpr bool StartsWith(const char* str, const char* prefix) noexcept {
   return true;
 }
 
+/// @brief Helper function to check if a character is a whitespace character.
+export constexpr bool IsWhitespace(char ch) noexcept {
+  return ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '\v' || ch == '\f';
+}
+
 /// @brief Internal string representation.
 /// This is a lightweight string representation for HAL module.
 ///
@@ -212,6 +217,36 @@ class MYSTIC_HAL_INTERNAL_EXPORT InternalStringImpl {
     requires(sizeof...(Args) >= 2)  // Ensure at least two arguments are provided
   constexpr InternalStringImpl& Append(Args... args) noexcept {
     (Append(args), ...);
+    return *this;
+  }
+
+  /// @brief Removes leading and trailing whitespace characters in-place.
+  /// @return Reference to the current InternalStringImpl object.
+  constexpr InternalStringImpl& Trim() noexcept {
+    if (length_ == 0) {
+      buffer_[0] = '\0';
+      return *this;
+    }
+
+    usize start = 0;
+    while (start < length_ && IsWhitespace(buffer_[start])) {
+      ++start;
+    }
+
+    usize end = length_;
+    while (end > start && IsWhitespace(buffer_[end - 1])) {
+      --end;
+    }
+
+    const usize new_length = end - start;
+    if (start > 0 && new_length > 0) {
+      for (usize i = 0; i < new_length; ++i) {
+        buffer_[i] = buffer_[start + i];
+      }
+    }
+
+    length_ = new_length;
+    buffer_[length_] = '\0';
     return *this;
   }
 
