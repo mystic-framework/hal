@@ -310,24 +310,16 @@ TEST_CASE("Detected architecture and bitness are consistent with each other.",
 
 TEST_CASE("Full ArchitectureInfo can be assembled from compile-time functions.",
           "[mystic][hal][architecture_detection][compile_time_info]") {
-  constexpr mystic::hal::ArchitectureInfo kInfo{
-      .architecture = mystic::hal::compile_time::GetArchitecture(),
-      .bitness = mystic::hal::compile_time::GetArchitectureBitness(),
-      .endianness = mystic::hal::compile_time::GetArchitectureEndianness(),
-  };
+  constexpr mystic::hal::ArchitectureInfo kInfo = mystic::hal::compile_time::GetArchitectureInfo();
 
-  auto info_str = mystic::hal::ToString(kInfo);
-  REQUIRE_FALSE(info_str.Empty());
-
-  // Expected format: "<Architecture> (<Bitness>, <Endianness>)"
-  const std::string expected = std::string(mystic::hal::ToString(kInfo.architecture).CStr()) +
-                               " (" + std::string(mystic::hal::ToString(kInfo.bitness).CStr()) +
-                               ", " + std::string(mystic::hal::ToString(kInfo.endianness).CStr()) +
-                               ")";
-  REQUIRE(std::string(info_str.CStr()) == expected);
+  REQUIRE(kInfo.architecture == mystic::hal::compile_time::GetArchitecture());
+  REQUIRE(kInfo.bitness == mystic::hal::compile_time::GetArchitectureBitness());
+  REQUIRE(kInfo.endianness == mystic::hal::compile_time::GetArchitectureEndianness());
 
 #ifndef MYSTIC_HAL_LOCAL_BUILD
   // GitHub Actions runners are x64, 64-bit and little-endian.
-  REQUIRE(std::string(info_str.CStr()) == "x64 (64-bit, Little-endian)");
+  REQUIRE(kInfo.architecture == mystic::hal::Architecture::kX64);
+  REQUIRE(kInfo.bitness == mystic::hal::ArchitectureBitness::k64Bit);
+  REQUIRE(kInfo.endianness == mystic::hal::ArchitectureEndianness::kLittle);
 #endif  // MYSTIC_HAL_LOCAL_BUILD
 }
