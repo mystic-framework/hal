@@ -21,7 +21,7 @@
 
 module;
 
-#include <windows.h>
+#include "win32.hpp"  // IWYU pragma: keep
 
 module mystic.hal.os_detection;
 
