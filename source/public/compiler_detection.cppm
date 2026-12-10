@@ -78,7 +78,7 @@ export struct MYSTIC_HAL_INTERNAL_EXPORT CompilerInfo {
 /// @brief Converts a Compiler enum value to its corresponding string representation.
 /// @param compiler The Compiler enum value to convert.
 /// @return A string representation of the compiler.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString ToString(Compiler compiler) {
+export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(Compiler compiler) {
   switch (compiler) {
     case Compiler::kMsvc:
       return "MSVC";
@@ -96,26 +96,20 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString ToString(Comp
 /// @brief Converts a CompilerVersion struct to its corresponding string representation.
 /// @param version The CompilerVersion struct to convert.
 /// @return A string representation of the compiler version in the format "Major.Minor.Patch
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString ToString(
+export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
     const CompilerVersion& version) {
-  detail::InternalString result;
-  result.Append(version.major);
-  result.Append('.');
-  result.Append(version.minor);
-  result.Append('.');
-  result.Append(version.patch);
+  detail::InternalString32 result;
+  result.Append(version.major, ".", version.minor, ".", version.patch);
   return result;
 }
 
 /// @brief Converts a CompilerInfo struct to its corresponding string representation.
 /// @param info The CompilerInfo struct to convert.
 /// @return A string representation of the compiler information in the format "Compiler Version".
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString ToString(
+export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString64 ToString(
     const CompilerInfo& info) {
-  detail::InternalString result;
-  result.Append(ToString(info.compiler));
-  result.Append(" Version: ");
-  result.Append(ToString(info.version));
+  detail::InternalString64 result;
+  result.Append(ToString(info.compiler), " Version: ", ToString(info.version));
   return result;
 }
 

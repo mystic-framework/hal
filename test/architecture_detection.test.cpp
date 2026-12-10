@@ -138,22 +138,23 @@ TEST_CASE("Architecture ToString() functions return expected strings.",
 TEST_CASE("Architecture ToString() is usable in constant expressions.",
           "[mystic][hal][architecture_detection][to_string_constexpr]") {
   using mystic::hal::ToString;
-  using mystic::hal::detail::InternalString;
+  using mystic::hal::detail::InternalString32;
+  using mystic::hal::detail::InternalString64;
 
-  static_assert(ToString(mystic::hal::Architecture::kX64) == InternalString("x64"));
-  static_assert(ToString(mystic::hal::ArchitectureBitness::k64Bit) == InternalString("64-bit"));
+  static_assert(ToString(mystic::hal::Architecture::kX64) == InternalString32("x64"));
+  static_assert(ToString(mystic::hal::ArchitectureBitness::k64Bit) == InternalString32("64-bit"));
   static_assert(ToString(mystic::hal::ArchitectureEndianness::kLittle) ==
-                InternalString("Little-endian"));
+                InternalString32("Little-endian"));
 
   constexpr mystic::hal::ArchitectureInfo kInfo{
       .architecture = mystic::hal::Architecture::kX64,
       .bitness = mystic::hal::ArchitectureBitness::k64Bit,
       .endianness = mystic::hal::ArchitectureEndianness::kLittle,
   };
-  static_assert(ToString(kInfo) == InternalString("x64 (64-bit, Little-endian)"));
+  static_assert(ToString(kInfo) == InternalString64("x64 (64-bit, Little-endian)"));
 
   constexpr mystic::hal::ArchitectureInfo kDefaultInfo;
-  static_assert(ToString(kDefaultInfo) == InternalString("Unknown (Unknown, Unknown)"));
+  static_assert(ToString(kDefaultInfo) == InternalString64("Unknown (Unknown, Unknown)"));
 
   SUCCEED("Compile-time checks passed.");
 }

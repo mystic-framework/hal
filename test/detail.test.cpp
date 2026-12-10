@@ -15,7 +15,7 @@
 /// ------------------------------------------------------------------------------------------------
 /// @file detail.test.cpp
 /// @brief This file contains unit tests for the HAL detail module (string helpers and
-///        InternalString).
+///        InternalString32).
 /// @author thedevmystic (Surya) <thedevmystic@gmail.com>
 /// @license Apache-2.0
 /// ------------------------------------------------------------------------------------------------
@@ -30,10 +30,10 @@ import mystic.hal.detail;
 
 namespace {
 
-using mystic::hal::detail::InternalString;
+using mystic::hal::detail::InternalString32;
 
-// InternalString has no operator<<, so convert to std::string for readable Catch2 output.
-std::string Str(const InternalString& str) {
+// InternalString32 has no operator<<, so convert to std::string for readable Catch2 output.
+std::string Str(const InternalString32& str) {
   return {str.CStr()};
 }
 
@@ -91,56 +91,56 @@ TEST_CASE("StartsWith() checks prefixes.", "[mystic][hal][detail][starts_with]")
   static_assert(!StartsWith("mystic", "hal"));
 }
 
-TEST_CASE("InternalString constructors.", "[mystic][hal][detail][internal_string][ctor]") {
+TEST_CASE("InternalString32 constructors.", "[mystic][hal][detail][internal_string][ctor]") {
   SECTION("Default constructor creates an empty string") {
-    InternalString str;
+    InternalString32 str;
     REQUIRE(str.Empty());
     REQUIRE(str.Length() == 0);
     REQUIRE(Str(str).empty());
   }
 
   SECTION("From C-style string") {
-    InternalString str("hello");
+    InternalString32 str("hello");
     REQUIRE_FALSE(str.Empty());
     REQUIRE(str.Length() == 5);
     REQUIRE(Str(str) == "hello");
   }
 
   SECTION("From nullptr C-style string") {
-    InternalString str(static_cast<const char*>(nullptr));
+    InternalString32 str(static_cast<const char*>(nullptr));
     REQUIRE(str.Empty());
     REQUIRE(str.Length() == 0);
   }
 
   SECTION("From empty C-style string") {
-    InternalString str("");
+    InternalString32 str("");
     REQUIRE(str.Empty());
     REQUIRE(str.Length() == 0);
   }
 
   SECTION("From integer") {
-    REQUIRE(Str(InternalString(42)) == "42");
-    REQUIRE(Str(InternalString(0)) == "0");
-    REQUIRE(Str(InternalString(-7)) == "-7");
+    REQUIRE(Str(InternalString32(42)) == "42");
+    REQUIRE(Str(InternalString32(0)) == "0");
+    REQUIRE(Str(InternalString32(-7)) == "-7");
   }
 
   SECTION("Implicit conversion from C-style string") {
-    InternalString str = "implicit";
+    InternalString32 str = "implicit";
     REQUIRE(Str(str) == "implicit");
   }
 
   SECTION("Usable in constant expressions") {
-    constexpr InternalString kStr("constexpr");
+    constexpr InternalString32 kStr("constexpr");
     static_assert(kStr.Length() == 9);
     static_assert(!kStr.Empty());
-    static_assert(kStr == InternalString("constexpr"));
+    static_assert(kStr == InternalString32("constexpr"));
     SUCCEED("Compile-time checks passed.");
   }
 }
 
-TEST_CASE("InternalString::Append() with strings and characters.",
+TEST_CASE("InternalString32::Append() with strings and characters.",
           "[mystic][hal][detail][internal_string][append_str]") {
-  InternalString str;
+  InternalString32 str;
 
   str.Append("foo");
   REQUIRE(Str(str) == "foo");
@@ -159,78 +159,78 @@ TEST_CASE("InternalString::Append() with strings and characters.",
   REQUIRE(Str(str) == "foo-bar");
   REQUIRE(str.Length() == 7);
 
-  // Appending another InternalString.
-  InternalString other("!!");
+  // Appending another InternalString32.
+  InternalString32 other("!!");
   str.Append(other);
   REQUIRE(Str(str) == "foo-bar!!");
 }
 
-TEST_CASE("InternalString::Append() chaining returns the same object.",
+TEST_CASE("InternalString32::Append() chaining returns the same object.",
           "[mystic][hal][detail][internal_string][append_chain]") {
-  InternalString str;
-  InternalString& ref = str.Append("a").Append('b').Append(1).Append(InternalString("c"));
+  InternalString32 str;
+  InternalString32& ref = str.Append("a").Append('b').Append(1).Append(InternalString32("c"));
 
   REQUIRE(&ref == &str);
   REQUIRE(Str(str) == "ab1c");
 }
 
-TEST_CASE("InternalString::Append() with integers.",
+TEST_CASE("InternalString32::Append() with integers.",
           "[mystic][hal][detail][internal_string][append_int]") {
   using Limits = std::numeric_limits<int>;
 
   SECTION("Zero") {
-    InternalString str;
+    InternalString32 str;
     str.Append(0);
     REQUIRE(Str(str) == "0");
   }
 
   SECTION("Single and multiple digits") {
-    REQUIRE(Str(InternalString().Append(7)) == "7");
-    REQUIRE(Str(InternalString().Append(10)) == "10");
-    REQUIRE(Str(InternalString().Append(12345)) == "12345");
+    REQUIRE(Str(InternalString32().Append(7)) == "7");
+    REQUIRE(Str(InternalString32().Append(10)) == "10");
+    REQUIRE(Str(InternalString32().Append(12345)) == "12345");
   }
 
   SECTION("Negative values") {
-    REQUIRE(Str(InternalString().Append(-1)) == "-1");
-    REQUIRE(Str(InternalString().Append(-10)) == "-10");
-    REQUIRE(Str(InternalString().Append(-12345)) == "-12345");
+    REQUIRE(Str(InternalString32().Append(-1)) == "-1");
+    REQUIRE(Str(InternalString32().Append(-10)) == "-10");
+    REQUIRE(Str(InternalString32().Append(-12345)) == "-12345");
   }
 
   SECTION("INT_MAX") {
-    REQUIRE(Str(InternalString().Append(Limits::max())) == "2147483647");
+    REQUIRE(Str(InternalString32().Append(Limits::max())) == "2147483647");
   }
 
   SECTION("INT_MIN does not overflow") {
     // -INT_MIN is UB for plain negation; the implementation uses -(value + 1) + 1U instead.
-    REQUIRE(Str(InternalString().Append(Limits::min())) == "-2147483648");
+    REQUIRE(Str(InternalString32().Append(Limits::min())) == "-2147483648");
   }
 
   SECTION("Appends after existing content") {
-    InternalString str("v");
+    InternalString32 str("v");
     str.Append(1).Append('.').Append(-2);
     REQUIRE(Str(str) == "v1.-2");
   }
 
   SECTION("Usable in constant expressions") {
     constexpr auto kMake = [] {
-      InternalString str;
+      InternalString32 str;
       str.Append(-123).Append('/').Append(0).Append('/').Append(2147483647);
       return str;
     };
-    constexpr InternalString kResult = kMake();
-    static_assert(kResult == InternalString("-123/0/2147483647"));
+    constexpr InternalString32 kResult = kMake();
+    static_assert(kResult == InternalString32("-123/0/2147483647"));
     SUCCEED("Compile-time checks passed.");
   }
 }
 
-TEST_CASE("InternalString truncates safely when the buffer is full.",
+TEST_CASE("InternalString32 truncates safely when the buffer is full.",
           "[mystic][hal][detail][internal_string][truncation]") {
-  // InternalString is InternalStringImpl<64>: 63 usable characters + null terminator.
-  constexpr std::size_t kMaxChars = 63;
+  // InternalString32: 31 usable characters + null terminator.
+  constexpr std::size_t kMaxChars = 31;
 
   SECTION("Appending a long C-string truncates to capacity - 1") {
     const std::string long_str(100, 'x');
-    InternalString str;
+    InternalString32 str;
     str.Append(long_str.c_str());
 
     REQUIRE(str.Length() == kMaxChars);
@@ -240,7 +240,7 @@ TEST_CASE("InternalString truncates safely when the buffer is full.",
 
   SECTION("Appending exactly to capacity fills the buffer") {
     const std::string exact(kMaxChars, 'y');
-    InternalString str(exact.c_str());
+    InternalString32 str(exact.c_str());
 
     REQUIRE(str.Length() == kMaxChars);
     REQUIRE(Str(str) == exact);
@@ -249,12 +249,12 @@ TEST_CASE("InternalString truncates safely when the buffer is full.",
 
   SECTION("Appending to a full buffer is a no-op") {
     const std::string exact(kMaxChars, 'z');
-    InternalString str(exact.c_str());
+    InternalString32 str(exact.c_str());
 
     str.Append('!');
     str.Append("more");
     str.Append(12345);
-    str.Append(InternalString("other"));
+    str.Append(InternalString32("other"));
 
     REQUIRE(str.Length() == kMaxChars);
     REQUIRE(Str(str) == exact);
@@ -263,7 +263,7 @@ TEST_CASE("InternalString truncates safely when the buffer is full.",
 
   SECTION("Partial append fills the remaining space only") {
     const std::string almost(kMaxChars - 2, 'a');
-    InternalString str(almost.c_str());
+    InternalString32 str(almost.c_str());
 
     str.Append("bcdef");
 
@@ -274,7 +274,7 @@ TEST_CASE("InternalString truncates safely when the buffer is full.",
 
   SECTION("A truncated integer append is cut off, not wrapped") {
     const std::string almost(kMaxChars - 3, 'n');
-    InternalString str(almost.c_str());
+    InternalString32 str(almost.c_str());
 
     str.Append(123456);
 
@@ -284,19 +284,19 @@ TEST_CASE("InternalString truncates safely when the buffer is full.",
 
   SECTION("Construction from a long C-string truncates") {
     const std::string long_str(200, 'q');
-    InternalString str(long_str.c_str());
+    InternalString32 str(long_str.c_str());
 
     REQUIRE(str.Length() == kMaxChars);
     REQUIRE(str.CStr()[kMaxChars] == '\0');
   }
 }
 
-TEST_CASE("InternalString::Clear() resets the string.",
+TEST_CASE("InternalString32::Clear() resets the string.",
           "[mystic][hal][detail][internal_string][clear]") {
-  InternalString str("some content");
+  InternalString32 str("some content");
   REQUIRE_FALSE(str.Empty());
 
-  InternalString& ref = str.Clear();
+  InternalString32& ref = str.Clear();
   REQUIRE(&ref == &str);
   REQUIRE(str.Empty());
   REQUIRE(str.Length() == 0);
@@ -310,19 +310,19 @@ TEST_CASE("InternalString::Clear() resets the string.",
   // Clearing a full buffer makes it appendable again.
   const std::string full(100, 'f');
   str.Clear().Append(full.c_str());
-  REQUIRE(str.Length() == 63);
+  REQUIRE(str.Length() == 31);
   str.Clear().Append("ok");
   REQUIRE(Str(str) == "ok");
 }
 
-TEST_CASE("InternalString equality operators.",
+TEST_CASE("InternalString32 equality operators.",
           "[mystic][hal][detail][internal_string][comparison]") {
-  InternalString a("hello");
-  InternalString b("hello");
-  InternalString c("world");
-  InternalString d("hell");
-  InternalString empty_a;
-  InternalString empty_b;
+  InternalString32 a("hello");
+  InternalString32 b("hello");
+  InternalString32 c("world");
+  InternalString32 d("hell");
+  InternalString32 empty_a;
+  InternalString32 empty_b;
 
   REQUIRE(a == b);
   REQUIRE_FALSE(a != b);
@@ -338,15 +338,15 @@ TEST_CASE("InternalString equality operators.",
   REQUIRE(a != empty_a);
 
   // Content built through different paths still compares equal.
-  InternalString built;
+  InternalString32 built;
   built.Append("hell").Append("o");
   REQUIRE(built == a);
 
   // Integer-constructed vs string-constructed.
-  REQUIRE(InternalString(123) == InternalString("123"));
+  REQUIRE(InternalString32(123) == InternalString32("123"));
 
   // Clearing makes it equal to a default-constructed string.
-  InternalString cleared("something");
+  InternalString32 cleared("something");
   cleared.Clear();
   REQUIRE(cleared == empty_a);
 }

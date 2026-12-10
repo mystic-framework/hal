@@ -185,8 +185,22 @@ class MYSTIC_HAL_INTERNAL_EXPORT InternalStringImpl {
   /// @brief Appends another InternalStringImpl to the current string.
   /// @param other The other InternalStringImpl to append.
   /// @return Reference to the current InternalStringImpl object.
-  constexpr InternalStringImpl& Append(const InternalStringImpl& other) noexcept {
-    return AppendBytes(other.buffer_, other.length_);
+  template <MYSTIC_SIZE OtherCapacity>
+  constexpr InternalStringImpl& Append(const InternalStringImpl<OtherCapacity>& other) noexcept {
+    return AppendBytes(other.CStr(), other.Length());
+  }
+
+  /// @brief Variadic template function to append multiple arguments to the internal string.
+  /// @note The valid types for the arguments are: const char*, int, char, and InternalStringImpl.
+  /// But we don't check it at compile time, so be careful.
+  /// @tparam Args Variadic template parameter pack.
+  /// @param args The arguments to append.
+  /// @return Reference to the current InternalStringImpl object.
+  template <typename... Args>
+    requires(sizeof...(Args) >= 2)  // Ensure at least two arguments are provided
+  constexpr InternalStringImpl& Append(Args... args) noexcept {
+    (Append(args), ...);
+    return *this;
   }
 
   /// @brief Clears the internal string.
@@ -215,7 +229,15 @@ class MYSTIC_HAL_INTERNAL_EXPORT InternalStringImpl {
   }
 };
 
-/// @brief Default internal string representation with a capacity of 64 characters.
-export using InternalString = InternalStringImpl<64>;
+/// @brief Internal string representation with a capacity of 32 characters.
+export using InternalString32 = InternalStringImpl<32>;
+/// @brief Internal string representation with a capacity of 64 characters.
+export using InternalString64 = InternalStringImpl<64>;
+/// @brief Internal string representation with a capacity of 128 characters.
+export using InternalString128 = InternalStringImpl<128>;
+/// @brief Internal string representation with a capacity of 256 characters.
+export using InternalString256 = InternalStringImpl<256>;
+/// @brief Internal string representation with a capacity of 512 characters.
+export using InternalString512 = InternalStringImpl<512>;
 
 }  // namespace mystic::hal::detail

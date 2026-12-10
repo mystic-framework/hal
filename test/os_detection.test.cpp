@@ -137,17 +137,21 @@ TEST_CASE("ToString() functions return expected strings.",
 TEST_CASE("ToString() is usable in constant expressions.",
           "[mystic][hal][os_detection][to_string_constexpr]") {
   using mystic::hal::ToString;
-  using mystic::hal::detail::InternalString;
+  using mystic::hal::detail::InternalString32;
 
-  static_assert(ToString(mystic::hal::OperatingSystem::kWindows) == InternalString("Windows"));
-  static_assert(ToString(mystic::hal::OperatingSystem::kLinux) == InternalString("Linux"));
+  static_assert(ToString(mystic::hal::OperatingSystem::kWindows) == InternalString32("Windows"));
+  static_assert(ToString(mystic::hal::OperatingSystem::kLinux) == InternalString32("Linux"));
 
   constexpr mystic::hal::OperatingSystemVersion kVersion{
-      .major = 1, .minor = 2, .patch = 3, .build = 4};
+      .major = 1,
+      .minor = 2,
+      .patch = 3,
+      .build = 4,
+  };
 #if MYSTIC_OS == MYSTIC_OS_WINDOWS
-  static_assert(ToString(kVersion) == InternalString("1.2.4"));
+  static_assert(ToString(kVersion) == InternalString32("1.2.4"));
 #else
-  static_assert(ToString(kVersion) == InternalString("1.2.3"));
+  static_assert(ToString(kVersion) == InternalString32("1.2.3"));
 #endif
 
   SUCCEED("Compile-time checks passed.");

@@ -79,15 +79,15 @@ TEST_CASE("ToString() is usable in constant expressions.",
   using mystic::hal::ToString;
 
   constexpr mystic::hal::CompilerVersion kVersion{.major = 4, .minor = 5, .patch = 6};
-  static_assert(ToString(kVersion) == mystic::hal::detail::InternalString("4.5.6"));
+  static_assert(ToString(kVersion) == mystic::hal::detail::InternalString32("4.5.6"));
   static_assert(ToString(mystic::hal::Compiler::kMsvc) ==
-                mystic::hal::detail::InternalString("MSVC"));
+                mystic::hal::detail::InternalString32("MSVC"));
 
   constexpr mystic::hal::CompilerInfo kInfo{
       .compiler = mystic::hal::Compiler::kMsvc,
       .version = {.major = 19, .minor = 40, .patch = 0},
   };
-  static_assert(ToString(kInfo) == mystic::hal::detail::InternalString("MSVC Version: 19.40.0"));
+  static_assert(ToString(kInfo) == mystic::hal::detail::InternalString64("MSVC Version: 19.40.0"));
 
   SUCCEED("Compile-time checks passed.");
 }

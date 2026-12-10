@@ -73,7 +73,7 @@ export struct MYSTIC_HAL_INTERNAL_EXPORT ArchitectureInfo {
 /// @brief Converts an Architecture enum value to its corresponding string representation.
 /// @param architecture The Architecture enum value to convert.
 /// @return A string representation of the architecture.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString ToString(
+export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
     Architecture architecture) noexcept {
   switch (architecture) {
     case Architecture::kX86:
@@ -92,7 +92,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString ToString(
 /// @brief Converts an ArchitectureBitness enum value to its corresponding string representation.
 /// @param bitness The ArchitectureBitness enum value to convert.
 /// @return A string representation of the architecture bitness.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString ToString(
+export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
     ArchitectureBitness bitness) noexcept {
   switch (bitness) {
     case ArchitectureBitness::k32Bit:
@@ -107,7 +107,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString ToString(
 /// @brief Converts an ArchitectureEndianness enum value to its corresponding string representation.
 /// @param endianness The ArchitectureEndianness enum value to convert.
 /// @return A string representation of the architecture endianness.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString ToString(
+export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
     ArchitectureEndianness endianness) noexcept {
   switch (endianness) {
     case ArchitectureEndianness::kLittle:
@@ -123,15 +123,15 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString ToString(
 /// @param info The ArchitectureInfo struct to convert.
 /// @return A string representation of the architecture information in the format
 ///         "Architecture (Bitness, Endianness)".
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString ToString(
+export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString64 ToString(
     const ArchitectureInfo& info) noexcept {
-  detail::InternalString result;
-  result.Append(ToString(info.architecture));
-  result.Append(" (");
-  result.Append(ToString(info.bitness));
-  result.Append(", ");
-  result.Append(ToString(info.endianness));
-  result.Append(")");
+  detail::InternalString64 result;
+  result.Append(ToString(info.architecture),
+                " (",
+                ToString(info.bitness),
+                ", ",
+                ToString(info.endianness),
+                ")");
   return result;
 }
 
