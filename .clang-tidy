@@ -50,7 +50,8 @@ Checks: >
   -readability-implicit-bool-conversion,
   -readability-magic-numbers,
   -readability-else-after-return,
-  -readability-function-cognitive-complexity
+  -readability-function-cognitive-complexity,
+  -readability-isolate-declaration
 
 # Handle warnings as errors
 WarningsAsErrors: '*'
@@ -75,9 +76,9 @@ CheckOptions:
 
   # --- Short names that are normal in engine/math code ---
   - key: readability-identifier-length.IgnoredVariableNames
-    value: '^(x|y|z|w|u|v|r|g|b|a|c|d|e|f|i|j|k|n|t|dt|id|os|fd)$'
+    value: '^(x|y|z|w|u|v|r|g|b|a|c|d|e|f|i|j|k|n|t|dt|id|os|fd|ch)$'
   - key: readability-identifier-length.IgnoredParameterNames
-    value: '^(x|y|z|w|u|v|r|g|b|a|c|d|e|f|i|j|k|n|t|dt|id|os|fd)$'
+    value: '^(x|y|z|w|u|v|r|g|b|a|c|d|e|f|i|j|k|n|t|dt|id|os|fd|ch)$'
 
   # --- Naming ---
   - key: readability-identifier-naming.IgnoreMainLikeFunctions
@@ -94,8 +95,12 @@ CheckOptions:
     value: CamelCase
   - key: readability-identifier-naming.TypedefCase
     value: CamelCase
+  - key: readability-identifier-naming.TypedefIgnoredRegexp
+    value: '^([iu](8|16|32|64|size)|f(32|64)|b(8|32))$'
   - key: readability-identifier-naming.TypeAliasCase
     value: CamelCase
+  - key: readability-identifier-naming.TypeAliasIgnoredRegexp
+    value: '^([iu](8|16|32|64|size)|f(32|64)|b(8|32))$'
   - key: readability-identifier-naming.TemplateParameterCase
     value: CamelCase
   - key: readability-identifier-naming.ConceptCase

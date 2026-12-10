@@ -33,7 +33,6 @@ module;
 
 #include "hal/hal_export_marker.hpp"
 #include "hal/os_detection_macros.hpp"
-#include "hal/platform_ints.hpp"
 
 export module mystic.hal.os_detection;
 
@@ -42,7 +41,7 @@ import mystic.hal.detail;
 namespace mystic::hal {
 
 /// @brief Enum representing different operating systems.
-export enum class OperatingSystem : MYSTIC_INT8 {
+export enum class OperatingSystem : detail::i8 {
   kWindows = 0,  ///< Represents the Windows operating system.
   kMacOS,        ///< Represents the macOS operating system.
   kLinux,        ///< Represents the Linux operating system
@@ -50,7 +49,7 @@ export enum class OperatingSystem : MYSTIC_INT8 {
 };
 
 /// @brief Enum representing different variants of Windows OS.
-export enum class WindowsVariant : MYSTIC_INT8 {
+export enum class WindowsVariant : detail::i8 {
   kUnknown = 0,        ///< Represents an unknown version of Windows.
   kWindows7,           ///< Represents Windows 7.
   kWindows8,           ///< Represents Windows 8.
@@ -67,7 +66,7 @@ export enum class WindowsVariant : MYSTIC_INT8 {
 };
 
 /// @brief Enum representing different variants of Linux OS.
-export enum class LinuxVariant : MYSTIC_INT8 {
+export enum class LinuxVariant : detail::i8 {
   kUnknown = 0,  ///< Represents an unknown version of Linux.
   // Debian Family
   kDebian,  ///< Represents Debian Linux.

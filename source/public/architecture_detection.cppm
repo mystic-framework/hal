@@ -32,7 +32,6 @@ module;
 
 #include "hal/architecture_detection_macros.hpp"
 #include "hal/hal_export_marker.hpp"
-#include "hal/platform_ints.hpp"
 
 export module mystic.hal.architecture_detection;
 
@@ -41,7 +40,7 @@ import mystic.hal.detail;
 namespace mystic::hal {
 
 /// @brief Enum representing the architecture of the system.
-export enum class Architecture : MYSTIC_INT8 {
+export enum class Architecture : detail::i8 {
   kUnknown = 0,  ///< Represents unknown architecture.
   kX86,          ///< Represents x86 architecture (32-bit).
   kX64,          ///< Represents x64 architecture (64-bit).
@@ -50,14 +49,14 @@ export enum class Architecture : MYSTIC_INT8 {
 };
 
 /// @brief Enum representing the bitness of the architecture.
-export enum class ArchitectureBitness : MYSTIC_INT8 {
+export enum class ArchitectureBitness : detail::i8 {
   kUnknown = 0,  ///< Represents unknown bitness.
   k32Bit,        ///< Represents 32-bit architecture.
   k64Bit,        ///< Represents 64-bit architecture.
 };
 
 /// @brief Enum representing the endianness of the architecture.
-export enum class ArchitectureEndianness : MYSTIC_INT8 {
+export enum class ArchitectureEndianness : detail::i8 {
   kUnknown = 0,  ///< Represents unknown endianness.
   kLittle,       ///< Represents little-endian architecture.
   kBig,          ///< Represents big-endian architecture.

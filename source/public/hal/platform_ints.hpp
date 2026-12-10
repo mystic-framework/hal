@@ -158,6 +158,10 @@ static_assert(sizeof(MYSTIC_UINT64) == 8, "MYSTIC_UINT64 must be 8 bytes");
 // It is 64-bit unsigned integer type on 64-bit platforms.
 #define MYSTIC_SIZE MYSTIC_UINT64
 
+/// Signed Size Type
+/// It is 64-bit signed integer type on 64-bit platforms.
+#define MYSTIC_SSIZE MYSTIC_INT64
+
 /// Max Alignment Type similar to std::max_align_t, which is a POD type with the maximum alignment
 /// requirement for any scalar type.
 namespace mystic::detail {

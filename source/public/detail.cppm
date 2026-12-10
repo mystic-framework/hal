@@ -28,11 +28,23 @@ export module mystic.hal.detail;
 
 namespace mystic::hal::detail {
 
-export constexpr MYSTIC_SIZE Strlen(const char* str) noexcept {
+// Aliases for platform-specific integer types.
+export using i8 = MYSTIC_INT8;
+export using i16 = MYSTIC_INT16;
+export using i32 = MYSTIC_INT32;
+export using i64 = MYSTIC_INT64;
+export using u8 = MYSTIC_UINT8;
+export using u16 = MYSTIC_UINT16;
+export using u32 = MYSTIC_UINT32;
+export using u64 = MYSTIC_UINT64;
+export using isize = MYSTIC_SSIZE;
+export using usize = MYSTIC_SIZE;
+
+export constexpr usize Strlen(const char* str) noexcept {
   if (str == nullptr) {
     return 0;
   }
-  MYSTIC_SIZE length = 0;
+  usize length = 0;
   while (str[length] != '\0') {
     ++length;
   }
@@ -72,19 +84,19 @@ export constexpr bool StartsWith(const char* str, const char* prefix) noexcept {
 /// `InternalString` doesn't have a << overload for std::cout, so we use CStr() to get the
 /// underlying buffer. Prefer using auto for it since the type is long and verbose.
 /// For actual string type, see Container Module's mystic::String.
-export template <MYSTIC_SIZE Capacity>
+export template <usize Capacity>
 class MYSTIC_HAL_INTERNAL_EXPORT InternalStringImpl {
   static_assert(Capacity > 1, "Capacity must be greater than 1.");
 
  private:
   char buffer_[Capacity]{};  // NOLINT(modernize-avoid-c-arrays)
-  MYSTIC_SIZE length_{0};
+  usize length_{0};
 
   /// @brief Helper function to append bytes to the internal buffer.
   /// @param bytes The bytes to append.
   /// @param count The number of bytes to append.
   /// @return Reference to the current InternalStringImpl object.
-  constexpr InternalStringImpl& AppendBytes(const char* bytes, MYSTIC_SIZE count) noexcept {
+  constexpr InternalStringImpl& AppendBytes(const char* bytes, usize count) noexcept {
     if (bytes && count > 0) {
       // When buffer is already full, we cannot append any more bytes
       if (length_ >= Capacity - 1) {
@@ -92,11 +104,11 @@ class MYSTIC_HAL_INTERNAL_EXPORT InternalStringImpl {
       }
 
       // Calculate the remaining space in the buffer, accounting for the null terminator
-      MYSTIC_SIZE remaining_space = Capacity - 1 - length_;
+      usize remaining_space = Capacity - 1 - length_;
       count = (count < remaining_space) ? count : remaining_space;
 
       // Write the bytes to the buffer and update the length (truncate if necessary)
-      for (MYSTIC_SIZE i = 0; i < count; ++i) {
+      for (usize i = 0; i < count; ++i) {
         buffer_[length_++] = bytes[i];
       }
       buffer_[length_] = '\0';  // Null-terminate
@@ -125,7 +137,7 @@ class MYSTIC_HAL_INTERNAL_EXPORT InternalStringImpl {
 
   /// @brief Returns the length of the string.
   /// @return Length of the string.
-  constexpr MYSTIC_SIZE Length() const noexcept { return length_; }
+  constexpr usize Length() const noexcept { return length_; }
 
   /// @brief Checks if the string is empty.
   /// @return True if the string is empty, false otherwise.
@@ -144,7 +156,7 @@ class MYSTIC_HAL_INTERNAL_EXPORT InternalStringImpl {
   constexpr InternalStringImpl& Append(int value) noexcept {
     // Temporary buffer to hold the string representation of the integer
     char temp[12];  // NOLINT(modernize-avoid-c-arrays)
-    MYSTIC_SIZE index = 0;
+    usize index = 0;
 
     // Handle negative values and convert to unsigned for processing
     unsigned int magnitude = 0;
@@ -161,14 +173,14 @@ class MYSTIC_HAL_INTERNAL_EXPORT InternalStringImpl {
     }
 
     // Convert the magnitude to string in reverse order
-    MYSTIC_SIZE start_index = index;
+    usize start_index = index;
     while (magnitude > 0) {
       temp[index++] = static_cast<char>('0' + (magnitude % 10));
       magnitude /= 10;
     }
 
     // Reverse the digits to get the correct order
-    for (MYSTIC_SIZE i = start_index, j = index - 1; i < j; ++i, --j) {
+    for (usize i = start_index, j = index - 1; i < j; ++i, --j) {
       char tmp = temp[i];
       temp[i] = temp[j];
       temp[j] = tmp;
@@ -185,7 +197,7 @@ class MYSTIC_HAL_INTERNAL_EXPORT InternalStringImpl {
   /// @brief Appends another InternalStringImpl to the current string.
   /// @param other The other InternalStringImpl to append.
   /// @return Reference to the current InternalStringImpl object.
-  template <MYSTIC_SIZE OtherCapacity>
+  template <usize OtherCapacity>
   constexpr InternalStringImpl& Append(const InternalStringImpl<OtherCapacity>& other) noexcept {
     return AppendBytes(other.CStr(), other.Length());
   }

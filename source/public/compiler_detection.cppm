@@ -33,7 +33,6 @@ module;
 
 #include "hal/compiler_detection_macros.hpp"
 #include "hal/hal_export_marker.hpp"
-#include "hal/platform_ints.hpp"
 
 export module mystic.hal.compiler_detection;
 
@@ -42,7 +41,7 @@ import mystic.hal.detail;
 namespace mystic::hal {
 
 // @brief Enum representing different compilers.
-export enum class Compiler : MYSTIC_INT8 {
+export enum class Compiler : detail::i8 {
   kUnknown = 0,  ///< Represents unknown compiler.
   kMsvc,         ///< Represents the Microsoft Visual C++ compiler.
   kClang,        ///< Represents the Clang compiler.
