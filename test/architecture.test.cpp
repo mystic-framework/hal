@@ -13,8 +13,9 @@
 /// See the License for the specific language governing permissions and
 /// limitations under the License.
 /// ------------------------------------------------------------------------------------------------
-/// @file architecture_detection.test.cpp
-/// @brief This file contains unit tests for the architecture detection module.
+/// @file architecture.test.cpp
+/// @brief This file contains unit tests for Architecture section of the architecture detection
+/// module.
 /// @author thedevmystic (Surya) <thedevmystic@gmail.com>
 /// @license Apache-2.0
 /// ------------------------------------------------------------------------------------------------
