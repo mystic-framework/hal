@@ -15,6 +15,11 @@
 /// ------------------------------------------------------------------------------------------------
 /// @file cpuid.cppm
 /// @brief This file contains the implementation of the CPUID instruction for x86/x64 architectures.
+///
+/// @note For CPUID-related code such a leaf constants and returns we use `unsigned int` instead of
+/// `detail::u32` to match GLIBC's `__get_cpuid` and `__get_cpuid_count` functions, which also use
+/// `unsigned int`.
+///
 /// @author thedevmystic (Surya) <thedevmystic@gmail.com>
 /// @license Apache-2.0
 /// ------------------------------------------------------------------------------------------------
