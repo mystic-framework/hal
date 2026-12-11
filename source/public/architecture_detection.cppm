@@ -36,11 +36,16 @@
 /// - Model information (model number, family, stepping, etc.)
 ///
 /// Topology information includes the following:
-/// - Number of logical processors
-/// - Number of physical cores
-/// - SMT (Simultaneous Multithreading) support
+/// - Cores count
+/// - Logical cores count
+/// - Sockets count
+/// - Present, online and usable logical cores count
 /// - Hybrid core information
-/// - Ownership of cores
+/// - NUMA node count
+/// - SMT (Simultaneous Multithreading) support and state
+/// - Per logical core information (core, socket, die, NUMA node, core class and SMT index)
+/// - Whether a hypervisor is present
+///
 ///
 /// Cache information includes the following:
 /// - Cache sizes (L1, L2, L3)
@@ -64,4 +69,5 @@ export module mystic.hal.architecture_detection;
 export import :architecture;
 #if MYSTIC_ARCHITECTURE == MYSTIC_ARCHITECTURE_X86 || MYSTIC_ARCHITECTURE == MYSTIC_ARCHITECTURE_X64
 export import :vendor;
+export import :topology;
 #endif
