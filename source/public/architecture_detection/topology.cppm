@@ -52,17 +52,17 @@ import mystic.hal.detail;
 namespace mystic::hal {
 
 /// @brief Maximum logical cores stored in the topology info table.
-export constexpr detail::u16 kMaxLogicalCores = 512;
+export constexpr detail::i16 kMaxLogicalCores = 512;
 
 /// @brief Maximum NUMA nodes. There can be in-memory NUMA nodes so we support
 /// `kMaxLogicalCores * 2` NUMA nodes.
-export constexpr detail::u16 kMaxNumaNodes = kMaxLogicalCores * 2;
+export constexpr detail::i16 kMaxNumaNodes = kMaxLogicalCores * 2;
 
 /// @brief Maximum core classes.
-export constexpr detail::u8 kMaxCoreClasses = 3;  ///< Performance, Efficiency, Low-power Efficiency
+export constexpr detail::i8 kMaxCoreClasses = 3;  ///< Performance, Efficiency, Low-power Efficiency
 
 /// @brief Default aximum capacity value for a CPU core
-export constexpr detail::u16 kDefaultMaxCapacityValue = 1024;
+export constexpr detail::i16 kDefaultMaxCapacityValue = 1024;
 
 /// @brief Enum representing the core classes.
 export enum class CoreClass : detail::u8 {
@@ -139,10 +139,11 @@ export struct MYSTIC_HAL_INTERNAL_EXPORT LogicalCoreInfo {
 /// - `smt_enabled` implies `smt_supported` and `logical_cores > cores`
 ///
 /// 3. Hybrid Core Summary:
-/// - `0 <= class_count <= kMaxCoreClasses` and `hybrid == (class_count > 1)`
-/// - When hybrid: class types are known and distinct, `relative_capacity` is in [0, 1024], and
+/// - `1 <= class_count <= kMaxCoreClasses` and `hybrid == (class_count > 1)`
+/// - When hybrid: class types are known and distinct, and
 ///   the class `cores` and `logical_cores` sum to the summary totals
-/// - Capacity is known for every class or none
+/// - `relative_capacity` is -1 (unknown) for every class, or in [1, 1024] for every class with
+///   the fastest at 1024
 /// - `classes[0]` is the fastest class, and `classes[class_count-1]` is the slowest class
 /// - Each class has `core >= 1` and `logical_cores >= core`
 ///
@@ -157,7 +158,8 @@ export struct MYSTIC_HAL_INTERNAL_EXPORT LogicalCoreInfo {
 /// - `socket_id`, `die_id` and `core_id` start at 0 and never skip a value
 /// - `smt_index` is 0, 1, 2... within a core, so `(core_id, smt_index)` is unique
 /// - When `!truncated` and `present == online`: the highest `socket_id`, `core_id` (and `die_id`,
-///   if known) plus one equal the summary counts
+///   if known) plus one equal the summary counts. Otherwise they must not exceed them, and the
+///   same applies to the per class counts
 /// - If any entry has `smt_index > 0`, then `smt_enabled` is true and `smt_supported` is true
 /// - Number of distinct NUMA IDs is at most `numa_nodes`
 /// - Die ID is known for every entry or none, and the same for NUMA ID.
@@ -280,8 +282,12 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString64 ToString(
                 info.cores,
                 " Cores, ",
                 info.logical_cores,
-                " Logical Cores, Capacity: ",
-                info.relative_capacity == -1 ? '?' : info.relative_capacity);
+                " Logical Cores, Capacity: ");
+  if (info.relative_capacity == -1) {
+    result.Append("?");
+  } else {
+    result.Append(info.relative_capacity);
+  }
   return result;
 }
 

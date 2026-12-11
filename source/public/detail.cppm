@@ -28,17 +28,27 @@ export module mystic.hal.detail;
 
 namespace mystic::hal::detail {
 
+// ------------------------------------------------------------------------------------------------
+//  Integer Type Aliases
+// ------------------------------------------------------------------------------------------------
+
 // Aliases for platform-specific integer types.
 export using i8 = MYSTIC_INT8;
 export using i16 = MYSTIC_INT16;
 export using i32 = MYSTIC_INT32;
 export using i64 = MYSTIC_INT64;
+
 export using u8 = MYSTIC_UINT8;
 export using u16 = MYSTIC_UINT16;
 export using u32 = MYSTIC_UINT32;
 export using u64 = MYSTIC_UINT64;
+
 export using isize = MYSTIC_SSIZE;
 export using usize = MYSTIC_SIZE;
+
+// ------------------------------------------------------------------------------------------------
+//  String Helper Functions
+// ------------------------------------------------------------------------------------------------
 
 export constexpr usize Strlen(const char* str) noexcept {
   if (str == nullptr) {
@@ -82,6 +92,10 @@ export constexpr bool StartsWith(const char* str, const char* prefix) noexcept {
 export constexpr bool IsWhitespace(char ch) noexcept {
   return ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '\v' || ch == '\f';
 }
+
+// ------------------------------------------------------------------------------------------------
+//  Internal String Representation
+// ------------------------------------------------------------------------------------------------
 
 /// @brief Internal string representation.
 /// This is a lightweight string representation for HAL module.
@@ -286,5 +300,43 @@ export using InternalString128 = InternalStringImpl<128>;
 export using InternalString256 = InternalStringImpl<256>;
 /// @brief Internal string representation with a capacity of 512 characters.
 export using InternalString512 = InternalStringImpl<512>;
+
+// ------------------------------------------------------------------------------------------------
+//  Sort
+// ------------------------------------------------------------------------------------------------
+
+/// @brief Default comparison functor for sorting.
+struct DefaultLess {
+  template <typename T>
+  constexpr bool operator()(const T& a, const T& b) const noexcept {
+    return a < b;
+  }
+};
+
+/// @brief Stable insertion sort, meant for small ranges of cheaply copyable elements.
+///
+/// HAL module doesn't require a full-featured sort algorithm, so we implement a simple insertion
+/// sort here.
+export template <typename It, typename Compare>
+constexpr void Sort(It begin, It end, Compare compare) noexcept {
+  if (begin == end) {
+    return;
+  }
+  for (It i = begin + 1; i != end; ++i) {
+    auto key = *i;
+    It j = i;
+    while (j != begin && compare(key, *(j - 1))) {
+      *j = *(j - 1);
+      --j;
+    }
+    *j = key;
+  }
+}
+
+/// @brief Overload for Sort with DefaultLess.
+export template <typename It>
+constexpr void Sort(It begin, It end) noexcept {
+  Sort(begin, end, DefaultLess{});
+}
 
 }  // namespace mystic::hal::detail
