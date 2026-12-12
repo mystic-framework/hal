@@ -32,7 +32,7 @@ import mystic.hal.detail;
 
 namespace mystic::hal::detail {
 
-constexpr detail::i8 kUnknownId = -1;  ///< Unknown ID for socket, die, core, NUMA node, etc.
+constexpr detail::i16 kUnknown = -1;  ///< Unknown value for IDs, counts and capacity.
 
 // -------------------------------------------------------------------------------------------------
 //  Normalization Helpers
@@ -40,13 +40,13 @@ constexpr detail::i8 kUnknownId = -1;  ///< Unknown ID for socket, die, core, NU
 
 /// @brief Orders one key so that unknown IDs are sorted last.
 inline bool KeyLess(detail::i16 a, detail::i16 b) noexcept {
-  if (a == kUnknownId && b == kUnknownId) {
+  if (a == kUnknown && b == kUnknown) {
     return false;  // equal
   }
-  if (a == kUnknownId) {
+  if (a == kUnknown) {
     return false;  // unknown is greater than known
   }
-  if (b == kUnknownId) {
+  if (b == kUnknown) {
     return true;  // known is less than unknown
   }
   return a < b;  // both are known, compare normally
@@ -87,19 +87,19 @@ inline void RenumberLogicalCores(LogicalCoreInfo* begin, LogicalCoreInfo* end) n
     const bool new_die = new_socket || raw.die_id != prev.die_id;
     const bool new_core = new_die || raw.core_id != prev.core_id;
 
-    if (raw.socket_id != kUnknownId) {
+    if (raw.socket_id != kUnknown) {
       if (new_socket) {
         ++socket_rank;
       }
       it->socket_id = socket_rank;
     }
-    if (raw.die_id != kUnknownId) {
+    if (raw.die_id != kUnknown) {
       if (new_die) {
         ++die_rank;
       }
       it->die_id = die_rank;
     }
-    if (raw.core_id != kUnknownId) {
+    if (raw.core_id != kUnknown) {
       if (new_core) {
         ++core_rank;
         smt_rank = 0;
@@ -181,12 +181,10 @@ inline ValidateTopologyError ValidateCoreSummary(const CoreSummary& summary) noe
   valid &= summary.cores >= 1;
   valid &= summary.logical_cores >= 1;
   valid &= summary.sockets >= 1;
-  valid &= summary.dies >= 0;  // Some platforms may not expose die information, so 0 is valid.
   valid &= summary.numa_nodes >= 1;
   valid &= summary.logical_cores >= summary.cores;
-  if (summary.dies > 0) {
-    valid &= summary.dies >= summary.sockets;
-  }
+  // Some platforms may not expose die information.
+  valid &= summary.dies == kUnknown || summary.dies >= summary.sockets;
   // When SMT is enabled:
   if (summary.smt_enabled) {
     // 1. SMT must be supported
@@ -209,7 +207,7 @@ inline ValidateTopologyError ValidateHybridCoreSummary(const HybridCoreSummary& 
   valid &= hybrid.hybrid == (hybrid.class_count > 1);
 
   // Capacity must be known for every class or for none of them.
-  const bool capacity_known = hybrid.classes[0].relative_capacity != kUnknownId;
+  const bool capacity_known = hybrid.classes[0].relative_capacity != kUnknown;
 
   for (int i = 0; i < hybrid.class_count; ++i) {
     const CoreClassInfo& info = hybrid.classes[i];
@@ -219,7 +217,7 @@ inline ValidateTopologyError ValidateHybridCoreSummary(const HybridCoreSummary& 
     if (capacity_known) {
       valid &= info.relative_capacity >= 1 && info.relative_capacity <= kFastestRelativeCapacity;
     } else {
-      valid &= info.relative_capacity == kUnknownId;
+      valid &= info.relative_capacity == kUnknown;
     }
 
     if (hybrid.hybrid) {
@@ -269,8 +267,8 @@ inline ValidateTopologyError ValidateLogicalCoreInfo(const LogicalCoreInfo& core
   valid &= core.socket_id >= 0;
   valid &= core.core_id >= 0;
   valid &= core.smt_index >= 0;
-  valid &= core.die_id >= -1;   // -1 = unknown, Some platforms don't expose dies.
-  valid &= core.numa_id >= -1;  // -1 = unknown
+  valid &= core.die_id >= kUnknown;   // -1 = unknown, Some platforms don't expose dies.
+  valid &= core.numa_id >= kUnknown;  // -1 = unknown
   valid &= IsValidCoreClass(core.core_class);
   return valid ? ValidateTopologyError::kNone : ValidateTopologyError::kInvalidLogicalCoreInfo;
 }
@@ -456,7 +454,7 @@ inline ValidateTopologyError ValidateCrossStructFields(
   if (max_die >= 0) {
     valid &= matches(max_die + 1, summary.dies);
   } else if (table_is_full) {
-    valid &= summary.dies == 0;  // Die information is unknown everywhere.
+    valid &= summary.dies == kUnknown;  // Die information is unknown everywhere.
   }
   if (table_is_full && summary.smt_enabled) {
     valid &= any_smt_sibling;
