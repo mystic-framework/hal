@@ -52,17 +52,17 @@ import mystic.hal.detail;
 namespace mystic::hal {
 
 /// @brief Maximum logical cores stored in the topology info table.
-export constexpr detail::i16 kMaxLogicalCores = 512;
+export inline constexpr detail::i16 kMaxLogicalCores = 512;
 
 /// @brief Maximum NUMA nodes. There can be in-memory NUMA nodes so we support
 /// `kMaxLogicalCores * 2` NUMA nodes.
-export constexpr detail::i16 kMaxNumaNodes = kMaxLogicalCores * 2;
+export inline constexpr detail::i16 kMaxNumaNodes = kMaxLogicalCores * 2;
 
-/// @brief Maximum core classes.
-export constexpr detail::i8 kMaxCoreClasses = 3;  ///< Performance, Efficiency, Low-power Efficiency
+/// @brief Maximum core classes: Performance, Efficiency, Low-power Efficiency.
+export inline constexpr detail::i8 kMaxCoreClasses = 3;
 
 /// @brief Default aximum capacity value for a CPU core
-export constexpr detail::i16 kDefaultMaxCapacityValue = 1024;
+export inline constexpr detail::i16 kDefaultMaxCapacityValue = 1024;
 
 /// @brief Enum representing the core classes.
 export enum class CoreClass : detail::u8 {
@@ -130,12 +130,12 @@ export struct MYSTIC_HAL_INTERNAL_EXPORT LogicalCoreInfo {
 /// - `complete` is set by ValidateTopology(): it is true only if every rule below holds
 /// - `complete` implies `!truncated`
 /// - `0 <= mapped_logical_cores <= kMaxLogicalCores`
-/// - All counts are non-negative, IDs are -1 (unknown) or non-negative
+/// - All counts and IDs are -1 (unknown) or non-negative
 ///
 /// 2. Core Summary:
 /// - `cores`, `sockets` and `numa_nodes` are at least 1
 /// - `logical_cores >= cores` and `logical_cores == logical_core_counts.present`
-/// - `dies` is 0 (unknown) or `dies >= sockets`
+/// - `dies` is -1 (unknown) or `dies >= sockets`
 /// - `smt_enabled` implies `smt_supported` and `logical_cores > cores`
 ///
 /// 3. Hybrid Core Summary:
@@ -239,17 +239,12 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
 export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString128 ToString(
     const CoreSummary& summary) noexcept {
   detail::InternalString128 result;
-  result.Append("Cores: ",
-                summary.cores,
-                ", Logical Cores: ",
-                summary.logical_cores,
-                ", Sockets: ",
-                summary.sockets,
-                ", Dies: ",
-                summary.dies,
-                ", NUMA Nodes: ",
-                summary.numa_nodes,
-                ", SMT: ");
+  result.Append("Cores: ").AppendId(summary.cores);
+  result.Append(", Logical Cores: ").AppendId(summary.logical_cores);
+  result.Append(", Sockets: ").AppendId(summary.sockets);
+  result.Append(", Dies: ").AppendId(summary.dies);
+  result.Append(", NUMA Nodes: ").AppendId(summary.numa_nodes);
+  result.Append(", SMT: ");
   if (summary.smt_supported) {
     result.Append(summary.smt_enabled ? "Enabled" : "Disabled");
   } else {
@@ -265,8 +260,9 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString128 ToString(
 export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString64 ToString(
     const LogicalCoreCounts& counts) noexcept {
   detail::InternalString64 result;
-  result.Append(
-      "Present: ", counts.present, ", Online: ", counts.online, ", Usable: ", counts.usable);
+  result.Append("Present: ").AppendId(counts.present);
+  result.Append(", Online: ").AppendId(counts.online);
+  result.Append(", Usable: ").AppendId(counts.usable);
   return result;
 }
 
@@ -277,17 +273,10 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString64 ToString(
 export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString64 ToString(
     const CoreClassInfo& info) noexcept {
   detail::InternalString64 result;
-  result.Append(ToString(info.type),
-                ": ",
-                info.cores,
-                " Cores, ",
-                info.logical_cores,
-                " Logical Cores, Capacity: ");
-  if (info.relative_capacity == -1) {
-    result.Append("?");
-  } else {
-    result.Append(info.relative_capacity);
-  }
+  result.Append(ToString(info.type), ": ");
+  result.AppendId(info.cores).Append(" Cores, ");
+  result.AppendId(info.logical_cores).Append(" Logical Cores, ");
+  result.Append("Capacity: ").AppendId(info.relative_capacity);
   return result;
 }
 
@@ -302,7 +291,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
     const HybridCoreSummary& summary) noexcept {
   detail::InternalString32 result;
   if (summary.hybrid) {
-    result.Append("Hybrid: ", summary.class_count, " Classes");
+    result.Append("Hybrid: ").AppendId(summary.class_count).Append(" Classes");
   } else {
     result.Append("Not Hybrid");
   }
@@ -317,27 +306,19 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
 export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString128 ToString(
     const LogicalCoreInfo& info) noexcept {
   detail::InternalString128 result;
-  const auto append_id = [&](const char* label, detail::i16 id) {
-    result.Append(label);
-    if (id == -1) {
-      result.Append("?");
-    } else {
-      result.Append(id);
-    }
-  };
-  append_id("OS ID: ", info.os_id);
+  result.Append("OS ID: ").AppendId(info.os_id);
   result.Append(", ");
-  append_id("Core ID: ", info.core_id);
+  result.Append("Core ID: ").AppendId(info.core_id);
   result.Append(", ");
-  append_id("Socket ID: ", info.socket_id);
+  result.Append("Socket ID: ").AppendId(info.socket_id);
   result.Append(", ");
-  append_id("Die ID: ", info.die_id);
+  result.Append("Die ID: ").AppendId(info.die_id);
   result.Append(", ");
-  append_id("NUMA ID: ", info.numa_id);
+  result.Append("NUMA ID: ").AppendId(info.numa_id);
   result.Append(", Class: ");
   result.Append(ToString(info.core_class).CStr());
   result.Append(", ");
-  append_id("SMT Index: ", info.smt_index);
+  result.Append("SMT Index: ").AppendId(info.smt_index);
   return result;
 }
 

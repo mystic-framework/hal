@@ -208,6 +208,16 @@ class MYSTIC_HAL_INTERNAL_EXPORT InternalStringImpl {
     return AppendBytes(temp, index);
   }
 
+  /// @brief Appends an ID to the internal string, or "?" if the ID is unknown (-1).
+  /// @param id The ID to append.
+  /// @return Reference to the current InternalStringImpl object.
+  constexpr InternalStringImpl& AppendId(int id) noexcept {
+    if (id == -1) {
+      return Append("?");
+    }
+    return Append(id);
+  }
+
   /// @brief Appends a character to the internal string.
   /// @param a The character to append.
   /// @return Reference to the current InternalStringImpl object.

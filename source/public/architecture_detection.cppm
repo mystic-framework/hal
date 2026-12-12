@@ -62,12 +62,8 @@
 
 module;
 
-#include "hal/architecture_detection_macros.hpp"
-
 export module mystic.hal.architecture_detection;
 
 export import :architecture;
-#if MYSTIC_ARCHITECTURE == MYSTIC_ARCHITECTURE_X86 || MYSTIC_ARCHITECTURE == MYSTIC_ARCHITECTURE_X64
 export import :vendor;
 export import :topology;
-#endif

@@ -14,8 +14,8 @@
 /// limitations under the License.
 /// ------------------------------------------------------------------------------------------------
 /// @file detail.test.cpp
-/// @brief This file contains unit tests for the HAL detail module (string helpers and
-///        InternalString32).
+/// @brief This file contains unit tests for the HAL detail module (string helpers,
+///        InternalString, and Sort).
 ///
 /// @note Tests for integer types are in `test/platform_ints.test.cpp` and not here.
 ///
@@ -25,6 +25,7 @@
 
 import mystic.hal.detail;
 
+#include <array>
 #include <cstddef>
 #include <limits>
 #include <string>
@@ -39,6 +40,16 @@ using mystic::hal::detail::InternalString32;
 std::string Str(const InternalString32& str) {
   return {str.CStr()};
 }
+
+struct TaggedItem {
+  int key;
+  int tag;
+
+  constexpr bool operator<(const TaggedItem& other) const noexcept { return key < other.key; }
+  constexpr bool operator==(const TaggedItem& other) const noexcept {
+    return key == other.key && tag == other.tag;
+  }
+};
 
 }  // namespace
 
@@ -92,6 +103,29 @@ TEST_CASE("StartsWith() checks prefixes.", "[mystic][hal][detail][starts_with]")
 
   static_assert(StartsWith("mystic", "my"));
   static_assert(!StartsWith("mystic", "hal"));
+}
+
+TEST_CASE("IsWhitespace() identifies whitespace characters.",
+          "[mystic][hal][detail][is_whitespace]") {
+  using mystic::hal::detail::IsWhitespace;
+
+  REQUIRE(IsWhitespace(' '));
+  REQUIRE(IsWhitespace('\t'));
+  REQUIRE(IsWhitespace('\n'));
+  REQUIRE(IsWhitespace('\r'));
+  REQUIRE(IsWhitespace('\v'));
+  REQUIRE(IsWhitespace('\f'));
+
+  REQUIRE_FALSE(IsWhitespace('\0'));
+  REQUIRE_FALSE(IsWhitespace('a'));
+  REQUIRE_FALSE(IsWhitespace('Z'));
+  REQUIRE_FALSE(IsWhitespace('0'));
+  REQUIRE_FALSE(IsWhitespace('-'));
+  REQUIRE_FALSE(IsWhitespace('?'));
+
+  static_assert(IsWhitespace(' '));
+  static_assert(IsWhitespace('\t'));
+  static_assert(!IsWhitespace('x'));
 }
 
 TEST_CASE("InternalString32 constructors.", "[mystic][hal][detail][internal_string][ctor]") {
@@ -177,6 +211,27 @@ TEST_CASE("InternalString32::Append() chaining returns the same object.",
   REQUIRE(Str(str) == "ab1c");
 }
 
+TEST_CASE("InternalString32::Append() with multiple arguments (variadic).",
+          "[mystic][hal][detail][internal_string][append_variadic]") {
+  InternalString32 suffix(":end");
+  InternalString32 str;
+
+  InternalString32& ref = str.Append("id=", 42, ",ch=", 'Z', suffix);
+
+  REQUIRE(&ref == &str);
+  REQUIRE(Str(str) == "id=42,ch=Z:end");
+  REQUIRE(str.Length() == 14);
+
+  constexpr auto kMake = [] {
+    InternalString32 str;
+    str.Append("v", 1, '.', 0);
+    return str;
+  };
+  constexpr InternalString32 kResult = kMake();
+  static_assert(kResult == InternalString32("v1.0"));
+  SUCCEED("Compile-time checks passed.");
+}
+
 TEST_CASE("InternalString32::Append() with integers.",
           "[mystic][hal][detail][internal_string][append_int]") {
   using Limits = std::numeric_limits<int>;
@@ -222,6 +277,94 @@ TEST_CASE("InternalString32::Append() with integers.",
     };
     constexpr InternalString32 kResult = kMake();
     static_assert(kResult == InternalString32("-123/0/2147483647"));
+    SUCCEED("Compile-time checks passed.");
+  }
+}
+
+TEST_CASE("InternalString32::AppendId() appends ID or '?' for -1.",
+          "[mystic][hal][detail][internal_string][append_id]") {
+  SECTION("Unknown ID (-1) appends '?'") {
+    InternalString32 str;
+    InternalString32& ref = str.AppendId(-1);
+
+    REQUIRE(&ref == &str);
+    REQUIRE(Str(str) == "?");
+    REQUIRE(str.Length() == 1);
+  }
+
+  SECTION("Valid IDs append numerically") {
+    REQUIRE(Str(InternalString32().AppendId(0)) == "0");
+    REQUIRE(Str(InternalString32().AppendId(42)) == "42");
+    REQUIRE(Str(InternalString32().AppendId(-2)) == "-2");
+  }
+
+  SECTION("Appends after existing content and chains") {
+    InternalString32 str("id=");
+    str.AppendId(7).Append(",prev=").AppendId(-1);
+
+    REQUIRE(Str(str) == "id=7,prev=?");
+  }
+
+  SECTION("Usable in constant expressions") {
+    constexpr auto kMake = [] {
+      InternalString32 str;
+      str.AppendId(10).Append(':').AppendId(-1);
+      return str;
+    };
+    constexpr InternalString32 kResult = kMake();
+
+    static_assert(kResult == InternalString32("10:?"));
+    SUCCEED("Compile-time checks passed.");
+  }
+}
+
+TEST_CASE("InternalString32::Trim() removes leading and trailing whitespace.",
+          "[mystic][hal][detail][internal_string][trim]") {
+  SECTION("Empty string stays empty") {
+    InternalString32 str;
+    InternalString32& ref = str.Trim();
+
+    REQUIRE(&ref == &str);
+    REQUIRE(str.Empty());
+    REQUIRE(str.Length() == 0);
+    REQUIRE(Str(str).empty());
+  }
+
+  SECTION("All-whitespace string becomes empty") {
+    InternalString32 str(" \t\n\r\v\f ");
+    str.Trim();
+
+    REQUIRE(str.Empty());
+    REQUIRE(str.Length() == 0);
+    REQUIRE(Str(str).empty());
+  }
+
+  SECTION("Trims leading and trailing whitespace while preserving inner content") {
+    InternalString32 str("  \t hello  world \n ");
+    str.Trim();
+
+    REQUIRE(Str(str) == "hello  world");
+    REQUIRE(str.Length() == 12);
+    REQUIRE(str.CStr()[str.Length()] == '\0');
+  }
+
+  SECTION("No whitespace to trim leaves string unchanged") {
+    InternalString32 str("mystic");
+    str.Trim();
+
+    REQUIRE(Str(str) == "mystic");
+    REQUIRE(str.Length() == 6);
+  }
+
+  SECTION("Usable in constant expressions") {
+    constexpr auto kMake = [] {
+      InternalString32 str("  pad  ");
+      str.Trim();
+      return str;
+    };
+    constexpr InternalString32 kResult = kMake();
+
+    static_assert(kResult == InternalString32("pad"));
     SUCCEED("Compile-time checks passed.");
   }
 }
@@ -352,4 +495,66 @@ TEST_CASE("InternalString32 equality operators.",
   InternalString32 cleared("something");
   cleared.Clear();
   REQUIRE(cleared == empty_a);
+}
+
+TEST_CASE("Sort() sorts ranges with default and custom comparators.",
+          "[mystic][hal][detail][sort]") {
+  using mystic::hal::detail::Sort;
+
+  SECTION("Empty and single-element ranges") {
+    std::array<int, 0> empty{};
+    Sort(empty.begin(), empty.end());
+    REQUIRE(empty.empty());
+
+    std::array<int, 1> single{42};
+    Sort(single.begin(), single.end());
+    REQUIRE(single[0] == 42);
+  }
+
+  SECTION("Default comparator sorts ascending") {
+    std::array<int, 6> values{5, -2, 10, 0, -2, 3};
+    Sort(values.begin(), values.end());
+
+    REQUIRE(values == std::array<int, 6>{-2, -2, 0, 3, 5, 10});
+  }
+
+  SECTION("Custom comparator sorts descending") {
+    std::array<int, 5> values{1, 4, 2, 5, 3};
+    Sort(values.begin(), values.end(), [](int a, int b) { return a > b; });
+
+    REQUIRE(values == std::array<int, 5>{5, 4, 3, 2, 1});
+  }
+
+  SECTION("Preserves relative order of equal keys (stability)") {
+    std::array<TaggedItem, 5> items{
+        {
+            {.key = 2, .tag = 1},
+            {.key = 1, .tag = 1},
+            {.key = 2, .tag = 2},
+            {.key = 1, .tag = 2},
+            {.key = 2, .tag = 3},
+        },
+    };
+
+    Sort(items.begin(), items.end());
+
+    REQUIRE(items == std::array<TaggedItem, 5>{{
+                         {.key = 1, .tag = 1},
+                         {.key = 1, .tag = 2},
+                         {.key = 2, .tag = 1},
+                         {.key = 2, .tag = 2},
+                         {.key = 2, .tag = 3},
+                     }});
+  }
+
+  SECTION("Usable in constant expressions") {
+    constexpr auto kSorted = [] {
+      std::array<int, 4> arr{9, 1, 7, 3};
+      Sort(arr.begin(), arr.end());
+      return arr;
+    }();
+
+    static_assert(kSorted == std::array<int, 4>{1, 3, 7, 9});
+    SUCCEED("Compile-time checks passed.");
+  }
 }
