@@ -50,12 +50,6 @@ namespace detail = ::mystic::hal::detail;
 //  Parsing Helpers
 // ------------------------------------------------------------------------------------------------
 
-/// @brief Maximum OS ID. The OS ID is a signed 16-bit integer, so the maximum value is 0x7FFF.
-constexpr detail::i16 kMaxId = MYSTIC_INT16_MAX;
-
-/// @brief -1 represents unknown ID/count/etc.
-constexpr detail::i32 kUnknown = -1;
-
 /// @brief Parses a raw character buffer and converts it into a non-negative integer (or -1 when
 /// error).
 inline bool ParseIntegerFromBuffer(const char* buffer,
@@ -243,7 +237,7 @@ inline detail::i32 ForEachCpuInList(const char* cpu_list, const Func& func) noex
   const auto read_number = [&]() -> detail::i32 {
     detail::i32 value = 0;
     for (; is_digit(); ++index) {
-      if (value <= kMaxId) {  // Prevent overflow
+      if (value <= detail::kMaxId) {  // Prevent overflow
         value = (value * 10) + (buffer[index] - '0');
       }
     }
@@ -268,26 +262,14 @@ inline detail::i32 ForEachCpuInList(const char* cpu_list, const Func& func) noex
       }
     }
 
-    for (detail::i32 cpu_index = start; cpu_index <= end && cpu_index <= kMaxId; ++cpu_index) {
+    for (detail::i32 cpu_index = start; cpu_index <= end && cpu_index <= detail::kMaxId;
+         ++cpu_index) {
       func(cpu_index);
       ++count;
     }
   }
 
   return count;
-}
-
-/// @brief Converts a raw ID to the 16-bit range of the public structs.
-inline detail::i16 ToId(detail::i32 value) noexcept {
-  return static_cast<detail::i16>((value >= 0 && value <= kMaxId) ? value : kUnknown);
-}
-
-/// @brief Clamps a count to the 16-bit range of the public structs. Unknown stays unknown.
-inline detail::i16 ToCount(detail::i32 value) noexcept {
-  if (value > kMaxId) {
-    return kMaxId;
-  }
-  return (value > 0) ? static_cast<detail::i16>(value) : kUnknown;
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -302,14 +284,14 @@ inline detail::i32 QueryPresentLogicalCores() noexcept {
     return present;
   }
   const detail::i64 conf = ::sysconf(_SC_NPROCESSORS_CONF);
-  return (conf > 0 && conf <= kMaxId) ? static_cast<detail::i32>(conf)
-                                      : -1;  // -1 indicates unknown
+  return (conf > 0 && conf <= detail::kMaxId) ? static_cast<detail::i32>(conf)
+                                              : -1;  // -1 indicates unknown
 }
 
 /// @brief Queries the number of logical cores that are usable by the current process, considering
 /// affinity masks and other restrictions.
 inline detail::i32 QueryUsableLogicalCores() noexcept {
-  for (detail::i32 cpus = CPU_SETSIZE; cpus <= (kMaxId + 1) * 2; cpus *= 2) {
+  for (detail::i32 cpus = CPU_SETSIZE; cpus <= (detail::kMaxId + 1) * 2; cpus *= 2) {
     cpu_set_t* mask = CPU_ALLOC(cpus);
     if (mask == nullptr) {
       break;  // Allocation failed
@@ -380,20 +362,8 @@ inline detail::i32 QueryNumaNodeCount() noexcept {
 //  Logical Core Scanning
 // -------------------------------------------------------------------------------------------------
 
-/// @brief Raw per logical core values, as reported by the OS. -1 indicates unavailable.
-struct RawCoreInfo {
-  detail::i32 os_id = -1;
-  detail::i32 package_id = -1;
-  detail::i32 die_id = -1;
-  detail::i32 cluster_id = -1;
-  detail::i32 core_id = -1;
-  detail::i32 numa_id = -1;
-  detail::i32 capacity = -1;
-  mystic::hal::CoreClass core_class = mystic::hal::CoreClass::kUnknown;
-};
-
 /// @brief Scans online CPUs (the first kMaxLogicalCores of them) into the `cpus` array.
-inline detail::usize ScanOnlineCpus(RawCoreInfo (&cpus)[mystic::hal::kMaxLogicalCores],
+inline detail::usize ScanOnlineCpus(detail::RawCoreInfo (&cpus)[mystic::hal::kMaxLogicalCores],
                                     detail::i32& online) noexcept {
   detail::usize count = 0;
   const auto add = [&](detail::i32 cpu_index) {
@@ -407,7 +377,7 @@ inline detail::usize ScanOnlineCpus(RawCoreInfo (&cpus)[mystic::hal::kMaxLogical
     // Assume OS IDs are contiguous.
     online = 0;
     const detail::i64 conf = ::sysconf(_SC_NPROCESSORS_ONLN);
-    for (; online < conf && online <= kMaxId; ++online) {
+    for (; online < conf && online <= detail::kMaxId; ++online) {
       add(online);
     }
   }
@@ -430,7 +400,7 @@ inline detail::usize ScanOnlineCpus(RawCoreInfo (&cpus)[mystic::hal::kMaxLogical
 // -------------------------------------------------------------------------------------------------
 
 /// @brief Assigns core classes from the hybrid PMU CPU-lists.
-inline bool ClassifyFromPmu(RawCoreInfo (&cpus)[mystic::hal::kMaxLogicalCores],
+inline bool ClassifyFromPmu(detail::RawCoreInfo (&cpus)[mystic::hal::kMaxLogicalCores],
                             detail::usize count) noexcept {
   struct PathToType {
     const char* path;
@@ -475,7 +445,7 @@ inline bool ClassifyFromPmu(RawCoreInfo (&cpus)[mystic::hal::kMaxLogicalCores],
 /// - Lowest Capacity = Low-power Efficiency
 /// - Anything in between = Efficiency
 /// It makes this function not very reliable but it best-effort.
-inline void ClassifyFromCapacity(RawCoreInfo (&cpus)[mystic::hal::kMaxLogicalCores],
+inline void ClassifyFromCapacity(detail::RawCoreInfo (&cpus)[mystic::hal::kMaxLogicalCores],
                                  detail::usize count) noexcept {
   detail::i32 highest = -1;
   detail::i32 lowest = MYSTIC_INT32_MAX;
@@ -507,148 +477,6 @@ inline void ClassifyFromCapacity(RawCoreInfo (&cpus)[mystic::hal::kMaxLogicalCor
       cpus[i].core_class = mystic::hal::CoreClass::kEfficiency;
     }
   }
-}
-
-// -------------------------------------------------------------------------------------------------
-//  Table and Summaries
-// -------------------------------------------------------------------------------------------------
-
-/// @brief Fills the logical core table from the raw values. IDs are still the OS ones, the table is
-/// normalized later.
-inline void FillLogicalCores(mystic::hal::ArchitectureTopologyInfo& info,
-                             const RawCoreInfo (&cpus)[mystic::hal::kMaxLogicalCores],
-                             detail::usize count) noexcept {
-  // Die ID and NUMA ID must be known for every entry or none of them.
-  bool dies_known = count > 0;
-  bool numa_known = count > 0;
-  detail::i32 max_cluster = 0;
-  detail::i32 max_core = 0;
-  for (detail::usize i = 0; i < count; ++i) {
-    dies_known = dies_known && cpus[i].die_id >= 0;
-    numa_known = numa_known && cpus[i].numa_id >= 0;
-    max_cluster = (cpus[i].cluster_id > max_cluster) ? cpus[i].cluster_id : max_cluster;
-    max_core = (cpus[i].core_id > max_core) ? cpus[i].core_id : max_core;
-  }
-
-  const bool fold_cluster = ((max_cluster + 1) * (max_core + 1)) - 1 <= kMaxId;
-
-  for (detail::usize i = 0; i < count; ++i) {
-    detail::i32 core_id = cpus[i].core_id;
-    if (fold_cluster && core_id >= 0 && cpus[i].cluster_id > 0) {
-      core_id += cpus[i].cluster_id * (max_core + 1);
-    }
-
-    mystic::hal::LogicalCoreInfo& core = info.logical_cores[i];
-    core.os_id = ToId(cpus[i].os_id);
-    core.socket_id = ToId(cpus[i].package_id);
-    core.die_id = dies_known ? ToId(cpus[i].die_id) : static_cast<detail::i16>(kUnknown);
-    core.core_id = ToId(core_id);
-    core.numa_id = numa_known ? ToId(cpus[i].numa_id) : static_cast<detail::i16>(kUnknown);
-    core.core_class = cpus[i].core_class;
-  }
-  info.mapped_logical_cores = static_cast<detail::i16>(count);
-}
-
-/// @brief Fills CoreSummary from the normalized table. When the table is truncated, only the
-/// mapped cores are covered, except for `logical_cores` and `numa_nodes`.
-inline void BuildCoreSummary(mystic::hal::ArchitectureTopologyInfo& info) noexcept {
-  detail::i32 max_socket = -1;
-  detail::i32 max_die = -1;
-  detail::i32 max_core = -1;
-  bool smt_enabled = false;
-
-  for (detail::i32 i = 0; i < info.mapped_logical_cores; ++i) {
-    const mystic::hal::LogicalCoreInfo& core = info.logical_cores[i];
-    max_socket = (core.socket_id > max_socket) ? core.socket_id : max_socket;
-    max_die = (core.die_id > max_die) ? core.die_id : max_die;
-    max_core = (core.core_id > max_core) ? core.core_id : max_core;
-    smt_enabled = smt_enabled || core.smt_index > 0;
-  }
-
-  // Kernels without NUMA support have no node directory, so there is a single node.
-  const detail::i32 numa_nodes = QueryNumaNodeCount();
-
-  mystic::hal::CoreSummary& summary = info.core_summary;
-  summary.cores = ToCount(max_core + 1);
-  summary.logical_cores = info.logical_core_counts.present;
-  summary.sockets = ToCount(max_socket + 1);
-  summary.dies = ToCount(max_die + 1);
-  summary.numa_nodes = ToCount(numa_nodes > 0 ? numa_nodes : 1);
-  summary.smt_enabled = smt_enabled;
-  summary.smt_supported = smt_enabled || detail::SmtSupported();
-}
-
-/// @brief Fills HybridCoreSummary from the normalized table.
-inline void BuildHybridCoreSummary(mystic::hal::ArchitectureTopologyInfo& info,
-                                   const RawCoreInfo (&cpus)[mystic::hal::kMaxLogicalCores],
-                                   detail::usize count) noexcept {
-  // Fastest first.
-  constexpr mystic::hal::CoreClass kOrder[] = {
-      mystic::hal::CoreClass::kPerformance,
-      mystic::hal::CoreClass::kEfficiency,
-      mystic::hal::CoreClass::kLowPowerEfficiency,
-  };
-
-  mystic::hal::HybridCoreSummary hybrid{};
-  detail::i32 capacity[mystic::hal::kMaxCoreClasses] = {0};
-  detail::i32 max_capacity = 0;
-  bool capacity_known = true;
-  detail::i32 class_count = 0;
-
-  for (const mystic::hal::CoreClass type : kOrder) {
-    mystic::hal::CoreClassInfo& current = hybrid.classes[class_count];
-    current.type = type;
-    current.cores = 0;
-    current.logical_cores = 0;
-
-    for (detail::i32 i = 0; i < info.mapped_logical_cores; ++i) {
-      const mystic::hal::LogicalCoreInfo& core = info.logical_cores[i];
-      if (core.core_class == type) {
-        ++current.logical_cores;
-        current.cores += (core.smt_index == 0) ? 1 : 0;  // One per core
-      }
-    }
-    if (current.logical_cores == 0) {
-      current = mystic::hal::CoreClassInfo{};  // Class is not present
-      continue;
-    }
-
-    for (detail::usize i = 0; i < count; ++i) {
-      capacity[class_count] =
-          (cpus[i].core_class == type && cpus[i].capacity > capacity[class_count])
-              ? cpus[i].capacity
-              : capacity[class_count];
-    }
-    capacity_known = capacity_known && capacity[class_count] > 0;
-    max_capacity = (capacity[class_count] > max_capacity) ? capacity[class_count] : max_capacity;
-    ++class_count;
-  }
-
-  if (class_count < 2) {
-    // Not hybrid: a single class covers every core, and it has no type or capacity.
-    for (detail::i32 i = 0; i < info.mapped_logical_cores; ++i) {
-      info.logical_cores[i].core_class = mystic::hal::CoreClass::kUnknown;
-    }
-    hybrid = mystic::hal::HybridCoreSummary{};
-    hybrid.classes[0].cores = info.core_summary.cores;
-    hybrid.classes[0].logical_cores = info.core_summary.logical_cores;
-    hybrid.classes[0].relative_capacity = static_cast<detail::i16>(kUnknown);
-    hybrid.class_count = 1;
-  } else {
-    for (detail::i32 i = 0; i < class_count; ++i) {
-      // The fastest class is the reference, and no class goes below 1.
-      detail::i32 relative = kUnknown;
-      if (capacity_known) {
-        relative = static_cast<detail::i32>(static_cast<detail::i64>(capacity[i]) *
-                                            detail::kFastestRelativeCapacity / max_capacity);
-        relative = (relative > 0) ? relative : 1;
-      }
-      hybrid.classes[i].relative_capacity = static_cast<detail::i16>(relative);
-    }
-    hybrid.class_count = static_cast<detail::i8>(class_count);
-    hybrid.hybrid = true;
-  }
-  info.hybrid_core_summary = hybrid;
 }
 
 }  // namespace
@@ -685,13 +513,14 @@ namespace mystic::hal::detail {
     ClassifyFromCapacity(cpus, count);
   } else {
     static_cast<void>(classified);
-    static_cast<void>(&ClassifyFromCapacity);  // Avoid unused function warning
+    static_cast<void>(&ClassifyFromCapacity);
   }
 
   // Table and Summaries
+  const i32 numa_count = QueryNumaNodeCount();
   FillLogicalCores(info, cpus, count);
   NormalizeLogicalCores(info);
-  BuildCoreSummary(info);
+  BuildCoreSummary(info, numa_count);
   BuildHybridCoreSummary(info, cpus, count);
 
   // Validation
