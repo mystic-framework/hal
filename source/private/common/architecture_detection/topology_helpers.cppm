@@ -137,7 +137,7 @@ export inline void NormalizeLogicalCores(ArchitectureTopologyInfo& info) noexcep
 // -------------------------------------------------------------------------------------------------
 
 /// @brief Relative capacity of the fastest core class.
-constexpr i16 kFastestRelativeCapacity = 1024;
+inline constexpr i16 kFastestRelativeCapacity = 1024;
 
 /// @brief Enum representing ValidateTopology error codes.
 /// Used for testing purposes.
@@ -564,9 +564,9 @@ export struct RawCoreInfo {
 };
 
 /// @brief Fills the logical core table from the raw values.
-inline void FillLogicalCores(mystic::hal::ArchitectureTopologyInfo& info,
-                             const RawCoreInfo (&cpus)[mystic::hal::kMaxLogicalCores],
-                             usize count) noexcept {
+export inline void FillLogicalCores(mystic::hal::ArchitectureTopologyInfo& info,
+                                    const RawCoreInfo (&cpus)[mystic::hal::kMaxLogicalCores],
+                                    usize count) noexcept {
   // Die ID and NUMA ID must be known for every entry or none of them.
   bool dies_known = count > 0;
   bool numa_known = count > 0;
@@ -600,7 +600,8 @@ inline void FillLogicalCores(mystic::hal::ArchitectureTopologyInfo& info,
 
 /// @brief Fills CoreSummary from the normalized table. When the table is truncated, only the
 /// mapped cores are covered, except for `logical_cores` and `numa_nodes`.
-inline void BuildCoreSummary(mystic::hal::ArchitectureTopologyInfo& info, i32 numa_nodes) noexcept {
+export inline void BuildCoreSummary(mystic::hal::ArchitectureTopologyInfo& info,
+                                    i32 numa_nodes) noexcept {
   i32 max_socket = -1;
   i32 max_die = -1;
   i32 max_core = -1;
@@ -625,9 +626,9 @@ inline void BuildCoreSummary(mystic::hal::ArchitectureTopologyInfo& info, i32 nu
 }
 
 /// @brief Fills HybridCoreSummary from the normalized table.
-inline void BuildHybridCoreSummary(mystic::hal::ArchitectureTopologyInfo& info,
-                                   const RawCoreInfo (&cpus)[mystic::hal::kMaxLogicalCores],
-                                   usize count) noexcept {
+export inline void BuildHybridCoreSummary(mystic::hal::ArchitectureTopologyInfo& info,
+                                          const RawCoreInfo (&cpus)[mystic::hal::kMaxLogicalCores],
+                                          usize count) noexcept {
   // Fastest first.
   constexpr mystic::hal::CoreClass kOrder[] = {
       mystic::hal::CoreClass::kPerformance,

@@ -38,8 +38,8 @@ export module mystic.hal.cpuid;
 
 namespace mystic::hal::detail {
 
-export constexpr unsigned int kCpuidLeafBasicInfo = 0x0U;
-export constexpr unsigned int kCpuidLeafExtendedInfo = 0x80000000U;
+export inline constexpr unsigned int kCpuidLeafBasicInfo = 0x0U;
+export inline constexpr unsigned int kCpuidLeafExtendedInfo = 0x80000000U;
 
 /// @brief Struct to hold the result of the CPUID instruction.
 export struct CpuidResult {

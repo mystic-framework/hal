@@ -39,20 +39,20 @@ namespace mystic::hal::detail {
 // -------------------------------------------------------------------------------------------------
 
 /// Leaf 0x01, shared by Intel and AMD.
-constexpr unsigned int kCpuidLeafVersionAndFeatures = 0x01U;
-constexpr unsigned int kCpuidLeaf01EcxHypervisorBit = 1U << 31U;
-constexpr unsigned int kCpuidLeaf01EdxHttBit = 1U << 28U;
+inline constexpr unsigned int kCpuidLeafVersionAndFeatures = 0x01U;
+inline constexpr unsigned int kCpuidLeaf01EcxHypervisorBit = 1U << 31U;
+inline constexpr unsigned int kCpuidLeaf01EdxHttBit = 1U << 28U;
 
 /// Upper bound on subleafs scanned per topology leaf. Both the Intel (0x0B/0x1F) and AMD
 /// (0x80000026) enumerations define only a handful of level types, so a valid enumeration always
 /// terminates well within this. It guards against a misbehaving hypervisor never returning an
 /// invalid level.
-constexpr unsigned int kTopologyMaxSubleafs = 8U;
+inline constexpr unsigned int kTopologyMaxSubleafs = 8U;
 
 /// Level types for the Intel-style leaves (0x0B, 0x1F). AMD's 0x0B uses the same encoding.
-constexpr unsigned int kTopologyLevelInvalid = 0U;
-constexpr unsigned int kTopologyLevelSmt = 1U;
-constexpr unsigned int kTopologyLevelCore = 2U;
+inline constexpr unsigned int kTopologyLevelInvalid = 0U;
+inline constexpr unsigned int kTopologyLevelSmt = 1U;
+inline constexpr unsigned int kTopologyLevelCore = 2U;
 
 /// Intel Leaves
 ///
@@ -60,9 +60,9 @@ constexpr unsigned int kTopologyLevelCore = 2U;
 /// - TopologyV2 leaf
 /// - TopologyV1 leaf
 /// - VersionAndFeatures + HTT Bit + DeterministicCache leaf (Fallback for older Intel CPUs)
-constexpr unsigned int kCpuidLeafExtendedTopologyV1 = 0x0BU;
-constexpr unsigned int kCpuidLeafExtendedTopologyV2 = 0x1FU;
-constexpr unsigned int kCpuidLeafDeterministicCache = 0x04U;
+inline constexpr unsigned int kCpuidLeafExtendedTopologyV1 = 0x0BU;
+inline constexpr unsigned int kCpuidLeafExtendedTopologyV2 = 0x1FU;
+inline constexpr unsigned int kCpuidLeafDeterministicCache = 0x04U;
 
 /// AMD Leaves
 ///
@@ -70,16 +70,16 @@ constexpr unsigned int kCpuidLeafDeterministicCache = 0x04U;
 /// - ExtTopology leaf (0x80000026)
 /// - ExtendedTopologyV1 leaf (0x0B, Intel-style encoding)
 /// - ExtApicId leaf (0x8000001E), only if TopologyExtensions is reported
-constexpr unsigned int kCpuidLeafExtFeatures = 0x80000001U;
-constexpr unsigned int kCpuidLeafExtTopology = 0x80000026U;
-constexpr unsigned int kCpuidLeafExtApicId = 0x8000001EU;
+inline constexpr unsigned int kCpuidLeafExtFeatures = 0x80000001U;
+inline constexpr unsigned int kCpuidLeafExtTopology = 0x80000026U;
+inline constexpr unsigned int kCpuidLeafExtApicId = 0x8000001EU;
 
 /// Fn8000_0001_ECX[22]: TopologyExtensions. Gates the validity of Fn8000_001E.
-constexpr unsigned int kCpuidLeafExtFeaturesEcxTopoExtBit = 1U << 22U;
+inline constexpr unsigned int kCpuidLeafExtFeaturesEcxTopoExtBit = 1U << 22U;
 
 /// Fn8000_0026_ECX[LevelType] encoding. Not the same as the Intel-style encoding above.
-constexpr unsigned int kAmdTopologyLevelInvalid = 0U;
-constexpr unsigned int kAmdTopologyLevelCore = 1U;
+inline constexpr unsigned int kAmdTopologyLevelInvalid = 0U;
+inline constexpr unsigned int kAmdTopologyLevelCore = 1U;
 // Complex = 2, Die = 3, Socket = 4 (not needed for SMT detection).
 
 // -------------------------------------------------------------------------------------------------
