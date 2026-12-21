@@ -46,15 +46,16 @@
 /// - Per logical core information (core, socket, die, NUMA node, core class and SMT index)
 /// - Whether a hypervisor is present
 ///
-///
 /// Cache information includes the following:
-/// - Cache sizes (L1, L2, L3)
-/// - Cache line size
-/// - Cache associativity
-/// - TSC (Time Stamp Counter) support
+/// - Level: 1, 2, 3, (4 if present)
+/// - Type: Data, Instruction, Unified
+/// - Size: Size of one cache instance in bytes
+/// - Line Size: Cache line size in bytes
+/// - Associativity: Cache associativity (number of ways)
+/// - Cores: Number of logical cores having this cache, and a bitmask of those cores
 ///
-/// @note Advanced architecture detection (e.g., vendor, topology, cache) is ONLY SUPPORTED on x86
-/// and x64 architectures.
+/// @note Advanced architecture detection (e.g., vendor, topology, cache) is ONLY SUPPORTED on
+/// x86 and x64 architectures.
 ///
 /// @sa architecture_detection_macros.hpp for preprocessor macros.
 /// @sa architecture_detection/* for individual architecture detection layer files.
@@ -67,3 +68,4 @@ export module mystic.hal.architecture_detection;
 export import :architecture;
 export import :vendor;
 export import :topology;
+export import :cache;

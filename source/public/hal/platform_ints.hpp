@@ -208,7 +208,7 @@ union MYSTIC_HAL_INTERNAL_EXPORT MaxAlign {
 // uint32
 #define MYSTIC_UINT32_MAX 0xffffffffU
 // uint64
-#define MYSTIC_UINT64_MAX (MYSTIC_UINT64)0xffffffffffffffffULL
+#define MYSTIC_UINT64_MAX (MYSTIC_UINT64)0xffffffffffffffffULL  // NOLINT
 
 /// Limits for Maximum Integer Types
 // intmax

@@ -23,7 +23,6 @@
 module;
 
 #include <dirent.h>
-#include <fcntl.h>
 #include <sched.h>
 #include <unistd.h>
 
@@ -35,6 +34,7 @@ module mystic.hal.architecture_detection;
 import :topology;
 
 import :architecture;
+import :parser_helpers;
 import :topology_common;
 import :topology_helpers;
 
@@ -49,107 +49,6 @@ namespace detail = ::mystic::hal::detail;
 // ------------------------------------------------------------------------------------------------
 //  Parsing Helpers
 // ------------------------------------------------------------------------------------------------
-
-/// @brief Parses a raw character buffer and converts it into a non-negative integer (or -1 when
-/// error).
-inline bool ParseIntegerFromBuffer(const char* buffer,
-                                   detail::usize length,
-                                   detail::i32& result) noexcept {
-  // When the buffer is null or the length is zero, we cannot parse any integer.
-  if (buffer == nullptr || length == 0) {
-    result = -1;
-    return false;
-  }
-
-  detail::i64 value = 0;
-  result = -1;
-  bool seen_digit = false;
-  for (detail::usize i = 0; i < length; ++i) {
-    const char c = buffer[i];
-    if (c >= '0' && c <= '9') {
-      seen_digit = true;
-      value = (value * 10) + (c - '0');
-      // Check for overflow
-      if (value > MYSTIC_INT32_MAX) {
-        return false;
-      }
-    } else if (c == '\n' || c == '\r' || c == ' ' || c == '\t' || c == '\0') {
-      if (seen_digit) {
-        break;  // Stop parsing if we've already seen digits and hit whitespace or null
-      }
-    } else {
-      // Invalid character encountered
-      return false;
-    }
-  }
-
-  if (!seen_digit) {
-    return false;
-  }
-
-  result = static_cast<detail::i32>(value);
-  return true;
-}
-
-/// @brief Reads a file and parses its content as a non-negative integer.
-inline bool ReadIntegerFromFile(const char* path, detail::i32& result) noexcept {
-  int fd = ::open(path, O_RDONLY | O_CLOEXEC);
-  if (fd < 0) {
-    result = -1;
-    return false;  // Failed to open the file
-  }
-
-  char buffer[32];
-  detail::usize total_read = 0;
-  while (total_read < sizeof(buffer) - 1) {  // Leave space for null terminator
-    const detail::isize bytes_read =
-        ::read(fd, buffer + total_read, sizeof(buffer) - 1 - total_read);
-    if (bytes_read > 0) {
-      total_read += static_cast<detail::usize>(bytes_read);
-    } else if (bytes_read == 0) {
-      break;  // EOF reached
-    } else {
-      ::close(fd);
-      result = -1;
-      return false;  // Read error
-    }
-  }
-
-  ::close(fd);
-  buffer[total_read] = '\0';  // Null-terminate the buffer
-  return ParseIntegerFromBuffer(buffer, total_read, result);
-}
-
-/// @brief Reads a file into a C-style string buffer.
-inline bool ReadFileToBuffer(const char* path, char* buffer, detail::usize buffer_size) noexcept {
-  if (buffer_size == 0) {
-    return false;  // Cannot read into a zero-sized buffer
-  }
-
-  int fd = ::open(path, O_RDONLY | O_CLOEXEC);
-  if (fd < 0) {
-    buffer[0] = '\0';  // Ensure the buffer is null-terminated
-    return false;      // Failed to open the file
-  }
-
-  detail::usize total_read = 0;
-  while (total_read < buffer_size - 1) {  // Leave space for null terminator
-    const detail::isize bytes_read = ::read(fd, buffer + total_read, buffer_size - 1 - total_read);
-    if (bytes_read > 0) {
-      total_read += static_cast<detail::usize>(bytes_read);
-    } else if (bytes_read == 0) {
-      break;  // EOF reached
-    } else {
-      ::close(fd);
-      buffer[0] = '\0';  // Ensure the buffer is null-terminated
-      return false;      // Read error
-    }
-  }
-
-  ::close(fd);
-  buffer[total_read] = '\0';  // Null-terminate the buffer
-  return true;
-}
 
 /// @brief Checks whether a directory entry name matches the pattern "node[0-9]+" and extracts the
 /// index. It ignores entries other than NUMA nodes.
@@ -171,107 +70,6 @@ inline bool ParseNumaNodeDirIndex(const char* name, detail::i32& node_index) noe
   return true;
 }
 
-/// @brief Builds a path from <prefix>, <id>, and <suffix> into the provided buffer. The buffer
-/// must be large enough to hold the resulting string.
-inline void BuildPath(const char* prefix,
-                      detail::i32 id,
-                      const char* suffix,
-                      char* buffer,
-                      detail::usize buffer_size) noexcept {
-  if (buffer_size == 0) {
-    return;  // Cannot write to a zero-sized buffer
-  }
-
-  detail::usize written = 0;
-
-  // Write prefix
-  for (detail::usize i = 0; prefix[i] != '\0' && written < buffer_size - 1; ++i) {
-    buffer[written++] = prefix[i];
-  }
-
-  // Write ID
-  char id_buffer[16];  // Enough to hold any 32-bit integer
-  detail::usize id_length = 0;
-  detail::i32 temp_id = id;
-  do {
-    id_buffer[id_length++] = static_cast<char>('0' + (temp_id % 10));
-    temp_id /= 10;
-  } while (temp_id > 0 && id_length < sizeof(id_buffer));
-
-  // Reverse the ID digits and write to buffer
-  for (detail::usize i = id_length; i > 0 && written < buffer_size - 1; --i) {
-    buffer[written++] = id_buffer[i - 1];
-  }
-
-  // Write suffix
-  for (detail::usize i = 0; suffix[i] != '\0' && written < buffer_size - 1; ++i) {
-    buffer[written++] = suffix[i];
-  }
-
-  buffer[written] = '\0';  // Null-terminate the buffer
-}
-
-/// @brief Reads a non-negative ID from /sys/devices/system/cpu/cpu<id><suffix>.
-inline detail::i32 ReadCpuValue(detail::i32 id, const char* suffix) noexcept {
-  char path[128] = {0};
-  BuildPath("/sys/devices/system/cpu/cpu", id, suffix, path, sizeof(path));
-
-  detail::i32 value = -1;
-  return ReadIntegerFromFile(path, value) ? value : -1;
-}
-
-/// @brief Calls `func(cpu_index)` for every CPU in a Linux CPU-list file (e.g., "0-3,5,7-9").
-template <typename Func>
-inline detail::i32 ForEachCpuInList(const char* cpu_list, const Func& func) noexcept {
-  if (cpu_list == nullptr) {
-    return -1;  // Invalid input
-  }
-
-  char buffer[4096];
-  if (!ReadFileToBuffer(cpu_list, buffer, sizeof(buffer))) {
-    return -1;  // Failed to read the CPU list file
-  }
-
-  detail::usize index = 0;
-  const auto is_digit = [&]() { return buffer[index] >= '0' && buffer[index] <= '9'; };
-  const auto read_number = [&]() -> detail::i32 {
-    detail::i32 value = 0;
-    for (; is_digit(); ++index) {
-      if (value <= detail::kMaxId) {  // Prevent overflow
-        value = (value * 10) + (buffer[index] - '0');
-      }
-    }
-    return value;
-  };
-
-  detail::i32 count = 0;
-  while (buffer[index] != '\0') {
-    if (!is_digit()) {
-      ++index;  // Skip non-digit characters
-      continue;
-    }
-
-    detail::i32 start = read_number();
-    detail::i32 end = start;
-    if (buffer[index] == '-') {
-      ++index;  // Skip the '-'
-      if (is_digit()) {
-        end = read_number();
-      } else {
-        return -1;  // Invalid range
-      }
-    }
-
-    for (detail::i32 cpu_index = start; cpu_index <= end && cpu_index <= detail::kMaxId;
-         ++cpu_index) {
-      func(cpu_index);
-      ++count;
-    }
-  }
-
-  return count;
-}
-
 // -------------------------------------------------------------------------------------------------
 //  Logical Core Counts
 // -------------------------------------------------------------------------------------------------
@@ -279,7 +77,7 @@ inline detail::i32 ForEachCpuInList(const char* cpu_list, const Func& func) noex
 /// @brief Queries the number of present logical cores in the hardware.
 inline detail::i32 QueryPresentLogicalCores() noexcept {
   const detail::i32 present =
-      ForEachCpuInList("/sys/devices/system/cpu/present", [](detail::i32) {});
+      detail::ForEachCpuInList("/sys/devices/system/cpu/present", [](detail::i32) {});
   if (present > 0) {
     return present;
   }
@@ -316,7 +114,7 @@ inline detail::i32 QueryUsableLogicalCores() noexcept {
 /// @brief Queries the NUMA node of a CPU from its "node<id>" directory entry.
 inline detail::i32 QueryNumaNode(detail::i32 cpu_index) noexcept {
   char path[128] = {0};
-  BuildPath("/sys/devices/system/cpu/cpu", cpu_index, "", path, sizeof(path));
+  detail::BuildPath("/sys/devices/system/cpu/cpu", cpu_index, "", path, sizeof(path));
 
   DIR* dir = ::opendir(path);
   if (dir == nullptr) {
@@ -372,7 +170,7 @@ inline detail::usize ScanOnlineCpus(detail::RawCoreInfo (&cpus)[mystic::hal::kMa
     }
   };
 
-  online = ForEachCpuInList("/sys/devices/system/cpu/online", add);
+  online = detail::ForEachCpuInList("/sys/devices/system/cpu/online", add);
   if (online <= 0) {
     // Assume OS IDs are contiguous.
     online = 0;
@@ -384,12 +182,12 @@ inline detail::usize ScanOnlineCpus(detail::RawCoreInfo (&cpus)[mystic::hal::kMa
 
   for (detail::usize i = 0; i < count; ++i) {
     const detail::i32 cpu_index = cpus[i].os_id;
-    cpus[i].package_id = ReadCpuValue(cpu_index, "/topology/physical_package_id");
-    cpus[i].die_id = ReadCpuValue(cpu_index, "/topology/die_id");
-    cpus[i].cluster_id = ReadCpuValue(cpu_index, "/topology/cluster_id");
-    cpus[i].core_id = ReadCpuValue(cpu_index, "/topology/core_id");
+    cpus[i].package_id = detail::ReadCpuValue(cpu_index, "/topology/physical_package_id");
+    cpus[i].die_id = detail::ReadCpuValue(cpu_index, "/topology/die_id");
+    cpus[i].cluster_id = detail::ReadCpuValue(cpu_index, "/topology/cluster_id");
+    cpus[i].core_id = detail::ReadCpuValue(cpu_index, "/topology/core_id");
     cpus[i].numa_id = QueryNumaNode(cpu_index);
-    cpus[i].capacity = ReadCpuValue(cpu_index, "/cpu_capacity");
+    cpus[i].capacity = detail::ReadCpuValue(cpu_index, "/cpu_capacity");
   }
 
   return count;
@@ -424,7 +222,7 @@ inline bool ClassifyFromPmu(detail::RawCoreInfo (&cpus)[mystic::hal::kMaxLogical
 
   bool found = false;
   for (const auto& path : kPaths) {
-    const detail::i32 assigned = ForEachCpuInList(path.path, [&](detail::i32 id) {
+    const detail::i32 assigned = detail::ForEachCpuInList(path.path, [&](detail::i32 id) {
       for (detail::usize i = 0; i < count; ++i) {
         if (cpus[i].os_id == id) {
           cpus[i].core_class = path.type;
