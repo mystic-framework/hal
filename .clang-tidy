@@ -51,6 +51,7 @@ Checks: >
   -readability-magic-numbers,
   -readability-else-after-return,
   -readability-function-cognitive-complexity,
+  -readability-use-concise-preprocessor-directives,
   -readability-isolate-declaration
 
 # Handle warnings as errors
