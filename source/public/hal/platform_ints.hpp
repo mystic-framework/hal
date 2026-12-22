@@ -130,8 +130,8 @@ static_assert(sizeof(MYSTIC_INT64) == 8, "MYSTIC_INT64 must be 8 bytes");
 #else
 #  define MYSTIC_UINT8 unsigned char
 #  define MYSTIC_UINT16 unsigned short
-#  define MYSTIC_UINT32 unsigned int
-#  define MYSTIC_UINT64 unsigned long long
+#  define MYSTIC_UINT32 detail::u32
+#  define MYSTIC_UINT64 detail::u64
 #endif
 
 /// Check for unsigned integer types

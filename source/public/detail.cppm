@@ -178,12 +178,12 @@ class MYSTIC_HAL_INTERNAL_EXPORT InternalStringImpl {
     usize index = 0;
 
     // Handle negative values and convert to unsigned for processing
-    unsigned int magnitude = 0;
+    detail::u32 magnitude = 0;
     if (value < 0) {
       temp[index++] = '-';
-      magnitude = static_cast<unsigned int>(-(value + 1)) + 1U;
+      magnitude = static_cast<detail::u32>(-(value + 1)) + 1U;
     } else {
-      magnitude = static_cast<unsigned int>(value);
+      magnitude = static_cast<detail::u32>(value);
     }
 
     if (magnitude == 0) {

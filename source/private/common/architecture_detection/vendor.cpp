@@ -27,12 +27,13 @@ import mystic.hal.detail;
 
 namespace {
 
-constexpr unsigned int kCpuidLeafBrandStringStart = 0x80000002U;
-constexpr unsigned int kCpuidLeafBrandStringEnd = 0x80000004U;
+namespace detail = mystic::hal::detail;
+
+constexpr detail::u32 kCpuidLeafBrandStringStart = 0x80000002U;
+constexpr detail::u32 kCpuidLeafBrandStringEnd = 0x80000004U;
 
 // Helper to write register bytes to a InternalString
-inline void WriteRegisterBytes(mystic::hal::detail::InternalString64& str,
-                               unsigned int reg) noexcept {
+inline void WriteRegisterBytes(detail::InternalString64& str, detail::u32 reg) noexcept {
   for (int i = 0; i < 4; ++i) {
     char byte = static_cast<char>((reg >> (i * 8)) & 0xFF);
     if (byte != '\0') {
@@ -43,7 +44,7 @@ inline void WriteRegisterBytes(mystic::hal::detail::InternalString64& str,
 
 // Helper to check if the brand string is supported
 inline bool SupportsBrandString() noexcept {
-  const auto cpuid = mystic::hal::detail::ExecuteCpuid(mystic::hal::detail::kCpuidLeafExtendedInfo);
+  const auto cpuid = detail::ExecuteCpuid(detail::kCpuidLeafExtendedInfo);
   return cpuid.eax >= kCpuidLeafBrandStringEnd;
 }
 
@@ -74,7 +75,7 @@ detail::InternalString64 GetArchitectureBrandString() noexcept {
     return brand_string;  // Return empty string if brand string is not supported
   }
 
-  for (unsigned int leaf = kCpuidLeafBrandStringStart; leaf <= kCpuidLeafBrandStringEnd; ++leaf) {
+  for (detail::u32 leaf = kCpuidLeafBrandStringStart; leaf <= kCpuidLeafBrandStringEnd; ++leaf) {
     const auto cpuid = detail::ExecuteCpuid(leaf);
     WriteRegisterBytes(brand_string, cpuid.eax);
     WriteRegisterBytes(brand_string, cpuid.ebx);
@@ -94,11 +95,11 @@ ArchitectureModelInfo GetArchitectureModelInfo() noexcept {
 
   const auto cpuid = detail::ExecuteCpuid(1);
 
-  const unsigned int stepping = cpuid.eax & 0xFU;
-  unsigned int model = (cpuid.eax >> 4) & 0xFU;
-  unsigned int family = (cpuid.eax >> 8) & 0xFU;
-  const unsigned int extended_model = (cpuid.eax >> 16) & 0xFU;
-  const unsigned int extended_family = (cpuid.eax >> 20) & 0xFFU;
+  const detail::u32 stepping = cpuid.eax & 0xFU;
+  detail::u32 model = (cpuid.eax >> 4) & 0xFU;
+  detail::u32 family = (cpuid.eax >> 8) & 0xFU;
+  const detail::u32 extended_model = (cpuid.eax >> 16) & 0xFU;
+  const detail::u32 extended_family = (cpuid.eax >> 20) & 0xFFU;
 
   if (family == 0xF) {
     family += extended_family;
