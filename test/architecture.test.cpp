@@ -166,9 +166,9 @@ TEST_CASE("Architecture enums have the expected underlying types.",
   static_assert(sizeof(mystic::hal::ArchitectureBitness) == 1);
   static_assert(sizeof(mystic::hal::ArchitectureEndianness) == 1);
 
-  static_assert(std::is_signed_v<std::underlying_type_t<mystic::hal::Architecture>>);
-  static_assert(std::is_signed_v<std::underlying_type_t<mystic::hal::ArchitectureBitness>>);
-  static_assert(std::is_signed_v<std::underlying_type_t<mystic::hal::ArchitectureEndianness>>);
+  static_assert(std::is_unsigned_v<std::underlying_type_t<mystic::hal::Architecture>>);
+  static_assert(std::is_unsigned_v<std::underlying_type_t<mystic::hal::ArchitectureBitness>>);
+  static_assert(std::is_unsigned_v<std::underlying_type_t<mystic::hal::ArchitectureEndianness>>);
 
   // kUnknown must be the zero value so that value-initialization yields "unknown".
   static_assert(static_cast<int>(mystic::hal::Architecture::kUnknown) == 0);

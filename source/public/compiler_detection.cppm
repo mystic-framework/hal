@@ -41,7 +41,7 @@ import mystic.hal.detail;
 namespace mystic::hal {
 
 // @brief Enum representing different compilers.
-export enum class Compiler : detail::i8 {
+export enum class Compiler : detail::u8 {
   kUnknown = 0,  ///< Represents unknown compiler.
   kMsvc,         ///< Represents the Microsoft Visual C++ compiler.
   kClang,        ///< Represents the Clang compiler.

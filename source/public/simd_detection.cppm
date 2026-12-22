@@ -41,7 +41,7 @@ import mystic.hal.detail;
 namespace mystic::hal {
 
 /// @brief Enum representing different Simd instruction sets.
-export enum class Simd : detail::i8 {
+export enum class Simd : detail::u8 {
   kUnknown = 0,  ///< Represents unknown Simd instruction set.
   kSse,          ///< Represents the SSE instruction set.
   kSse2,         ///< Represents the SSE2 instruction set.

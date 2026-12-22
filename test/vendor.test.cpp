@@ -148,7 +148,7 @@ TEST_CASE("Vendor ToString() is usable in constant expressions.",
 TEST_CASE("ArchitectureVendor enum has the expected underlying type and layout.",
           "[mystic][hal][architecture_detection][vendor][enum_layout]") {
   static_assert(sizeof(mystic::hal::ArchitectureVendor) == 1);
-  static_assert(std::is_signed_v<std::underlying_type_t<mystic::hal::ArchitectureVendor>>);
+  static_assert(std::is_unsigned_v<std::underlying_type_t<mystic::hal::ArchitectureVendor>>);
   static_assert(static_cast<int>(mystic::hal::ArchitectureVendor::kUnknown) == 0);
 
   SUCCEED("Compile-time checks passed.");

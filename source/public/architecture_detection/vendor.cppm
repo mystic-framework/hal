@@ -44,7 +44,7 @@ import mystic.hal.detail;
 namespace mystic::hal {
 
 /// @brief Enum representing the vendor of the CPU.
-export enum class ArchitectureVendor : detail::i8 {
+export enum class ArchitectureVendor : detail::u8 {
   kUnknown = 0,   ///< Represents unknown vendor.
   kGenuineIntel,  ///< Represents GenuineIntel vendor.
   kAuthenticAMD,  ///< Represents AuthenticAMD vendor.
