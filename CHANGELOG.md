@@ -1,9 +1,14 @@
 # CHANGELOG.md
 
-All the notable changes in the project `MysticHal` will be documented here.
+All the notable changes in the project `mystic-framework/hal` will be documented here.
 
-## [Unreleased]
+## 1.0.0 - [Unreleased]
 
 ### Added
 
-- [None]
+- Operating System detection.
+- Compiler detection.
+- Architecture detection: base, vendor, topology, and cache.
+- SIMD detection.
+- Standard detection.
+- Fixed-width platform-specific integer types.
