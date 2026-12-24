@@ -22,7 +22,7 @@
 module;
 
 #include "hal/platform_ints.hpp"
-#include "hal/hal_export_marker.hpp"
+#include "hal/api.hpp"
 
 export module mystic.hal.detail;
 
@@ -104,7 +104,7 @@ export constexpr bool IsWhitespace(char ch) noexcept {
 /// underlying buffer. Prefer using auto for it since the type is long and verbose.
 /// For actual string type, see Container Module's mystic::String.
 export template <usize Capacity>
-class MYSTIC_HAL_INTERNAL_EXPORT InternalStringImpl {
+class MYSTIC_HAL_API InternalStringImpl {
   static_assert(Capacity > 1, "Capacity must be greater than 1.");
 
  private:

@@ -13,27 +13,25 @@
 /// See the License for the specific language governing permissions and
 /// limitations under the License.
 /// ------------------------------------------------------------------------------------------------
-/// @file hal_export_marker.hpp
-/// @brief This file contains export markers for the HAL module.
-///
-/// Since HAL module does not depend on any other modules, it defines it's own export marker. The
-/// general engine export marker is defined in Common module which should be used over this.
-///
+/// @file api.hpp
+/// @brief This file contains API marker for the HAL module.
 /// @author thedevmystic (Surya) <thedevmystic@gmail>
 /// @license Apache-2.0
 /// ------------------------------------------------------------------------------------------------
 
-#ifndef MYSTIC_HAL_PUBLIC_HAL_EXPORT_MARKER_HPP_
-#define MYSTIC_HAL_PUBLIC_HAL_EXPORT_MARKER_HPP_
+#ifndef MYSTIC_HAL_PUBLIC_HAL_API_HPP_
+#define MYSTIC_HAL_PUBLIC_HAL_API_HPP_
 
-#if defined(_WIN32) || defined(_WIN64)
-#  if defined(MYSTICHAL_EXPORTS)
-#    define MYSTIC_HAL_INTERNAL_EXPORT __declspec(dllexport)
+#if defined(MYSTIC_HAL_STATIC)
+#  define MYSTIC_HAL_API
+#elif defined(_WIN32)
+#  if defined(MYSTIC_HAL_EXPORTS)
+#    define MYSTIC_HAL_API __declspec(dllexport)
 #  else
-#    define MYSTIC_HAL_INTERNAL_EXPORT __declspec(dllimport)
+#    define MYSTIC_HAL_API __declspec(dllimport)
 #  endif
 #else
-#  define MYSTIC_HAL_INTERNAL_EXPORT __attribute__((visibility("default")))
+#  define MYSTIC_HAL_API __attribute__((visibility("default")))
 #endif
 
-#endif  // MYSTIC_HAL_PUBLIC_HAL_EXPORT_MARKER_HPP_
+#endif  // MYSTIC_HAL_PUBLIC_HAL_API_HPP_

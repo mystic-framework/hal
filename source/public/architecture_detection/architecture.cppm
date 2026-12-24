@@ -33,7 +33,7 @@
 module;
 
 #include "hal/architecture_detection_macros.hpp"
-#include "hal/hal_export_marker.hpp"
+#include "hal/api.hpp"
 
 export module mystic.hal.architecture_detection:architecture;
 
@@ -65,7 +65,7 @@ export enum class ArchitectureEndianness : detail::u8 {
 };
 
 /// @brief Struct representing the architecture information of the system.
-export struct MYSTIC_HAL_INTERNAL_EXPORT ArchitectureInfo {
+export struct MYSTIC_HAL_API ArchitectureInfo {
   Architecture architecture = Architecture::kUnknown;
   ArchitectureBitness bitness = ArchitectureBitness::kUnknown;
   ArchitectureEndianness endianness = ArchitectureEndianness::kUnknown;
@@ -74,7 +74,7 @@ export struct MYSTIC_HAL_INTERNAL_EXPORT ArchitectureInfo {
 /// @brief Converts an Architecture enum value to its corresponding string representation.
 /// @param architecture The Architecture enum value to convert.
 /// @return A string representation of the architecture.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
+export MYSTIC_HAL_API constexpr detail::InternalString32 ToString(
     Architecture architecture) noexcept {
   switch (architecture) {
     case Architecture::kX86:
@@ -93,7 +93,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
 /// @brief Converts an ArchitectureBitness enum value to its corresponding string representation.
 /// @param bitness The ArchitectureBitness enum value to convert.
 /// @return A string representation of the architecture bitness.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
+export MYSTIC_HAL_API constexpr detail::InternalString32 ToString(
     ArchitectureBitness bitness) noexcept {
   switch (bitness) {
     case ArchitectureBitness::k32Bit:
@@ -108,7 +108,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
 /// @brief Converts an ArchitectureEndianness enum value to its corresponding string representation.
 /// @param endianness The ArchitectureEndianness enum value to convert.
 /// @return A string representation of the architecture endianness.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
+export MYSTIC_HAL_API constexpr detail::InternalString32 ToString(
     ArchitectureEndianness endianness) noexcept {
   switch (endianness) {
     case ArchitectureEndianness::kLittle:
@@ -124,7 +124,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
 /// @param info The ArchitectureInfo struct to convert.
 /// @return A string representation of the architecture information in the format
 ///         "Architecture (Bitness, Endianness)".
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString64 ToString(
+export MYSTIC_HAL_API constexpr detail::InternalString64 ToString(
     const ArchitectureInfo& info) noexcept {
   detail::InternalString64 result;
   result.Append(ToString(info.architecture),
@@ -140,7 +140,7 @@ namespace compile_time {
 
 /// @brief Returns the architecture of the system at compile time.
 /// @return The architecture of the system at compile time.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr Architecture GetArchitecture() noexcept {
+export MYSTIC_HAL_API constexpr Architecture GetArchitecture() noexcept {
 #if MYSTIC_ARCHITECTURE == MYSTIC_ARCHITECTURE_X86
   return Architecture::kX86;
 #elif MYSTIC_ARCHITECTURE == MYSTIC_ARCHITECTURE_X64
@@ -156,7 +156,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr Architecture GetArchitecture() noexc
 
 /// @brief Returns the bitness of the architecture at compile time.
 /// @return The bitness of the architecture at compile time.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr ArchitectureBitness GetArchitectureBitness() noexcept {
+export MYSTIC_HAL_API constexpr ArchitectureBitness GetArchitectureBitness() noexcept {
 #if MYSTIC_ARCHITECTURE_BITS == 32
   return ArchitectureBitness::k32Bit;
 #elif MYSTIC_ARCHITECTURE_BITS == 64
@@ -168,8 +168,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr ArchitectureBitness GetArchitectureB
 
 /// @brief Returns the endianness of the architecture at compile time.
 /// @return The endianness of the architecture at compile time.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr ArchitectureEndianness
-GetArchitectureEndianness() noexcept {
+export MYSTIC_HAL_API constexpr ArchitectureEndianness GetArchitectureEndianness() noexcept {
 #if MYSTIC_ENDIANNESS == MYSTIC_ENDIANNESS_LITTLE
   return ArchitectureEndianness::kLittle;
 #elif MYSTIC_ENDIANNESS == MYSTIC_ENDIANNESS_BIG
@@ -181,7 +180,7 @@ GetArchitectureEndianness() noexcept {
 
 /// @brief Returns the architecture information of the system at compile time.
 /// @return The architecture information of the system at compile time.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr ArchitectureInfo GetArchitectureInfo() noexcept {
+export MYSTIC_HAL_API constexpr ArchitectureInfo GetArchitectureInfo() noexcept {
   ArchitectureInfo info;
   info.architecture = GetArchitecture();
   info.bitness = GetArchitectureBitness();

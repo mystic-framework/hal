@@ -35,7 +35,7 @@
 
 module;
 
-#include "hal/hal_export_marker.hpp"
+#include "hal/api.hpp"
 
 export module mystic.hal.architecture_detection:vendor;
 
@@ -51,14 +51,14 @@ export enum class ArchitectureVendor : detail::u8 {
 };
 
 /// @brief Model information of the CPU.
-export struct MYSTIC_HAL_INTERNAL_EXPORT ArchitectureModelInfo {
+export struct MYSTIC_HAL_API ArchitectureModelInfo {
   int model = 0;     ///< Model number of the CPU.
   int family = 0;    ///< Family number of the CPU.
   int stepping = 0;  ///< Stepping number of the CPU.
 };
 
 /// @brief Struct representing the vendor information of the CPU.
-export struct MYSTIC_HAL_INTERNAL_EXPORT ArchitectureVendorInfo {
+export struct MYSTIC_HAL_API ArchitectureVendorInfo {
   ArchitectureVendor vendor = ArchitectureVendor::kUnknown;
   detail::InternalString64 brand_string = "";
   ArchitectureModelInfo model_info;
@@ -67,7 +67,7 @@ export struct MYSTIC_HAL_INTERNAL_EXPORT ArchitectureVendorInfo {
 /// @brief Converts an ArchitectureVendor enum value to its corresponding string representation.
 /// @param vendor The ArchitectureVendor enum value to convert.
 /// @return A string representation of the architecture vendor.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
+export MYSTIC_HAL_API constexpr detail::InternalString32 ToString(
     ArchitectureVendor vendor) noexcept {
   switch (vendor) {
     case ArchitectureVendor::kGenuineIntel:
@@ -84,7 +84,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
 /// @param model_info The ArchitectureModelInfo struct to convert.
 /// @return A string representation of the architecture model information in the format
 ///        "Family: <family>, Model: <model>, Stepping: <stepping>".
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString64 ToString(
+export MYSTIC_HAL_API constexpr detail::InternalString64 ToString(
     const ArchitectureModelInfo& model_info) noexcept {
   detail::InternalString64 result;
   result.Append("Family: ",
@@ -104,7 +104,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString64 ToString(
 /// Vendor: <vendor>
 /// Family: <family>, Model: <model>, Stepping: <stepping>
 /// """
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString256 ToString(
+export MYSTIC_HAL_API constexpr detail::InternalString256 ToString(
     const ArchitectureVendorInfo& vendor_info) noexcept {
   detail::InternalString256 result;
   result.Append("CPU: ", vendor_info.brand_string, "\n");
@@ -117,20 +117,20 @@ namespace runtime {
 
 /// @brief Retrieves the vendor ID of the CPU at runtime.
 /// @return The ArchitectureVendor enum value representing the CPU vendor.
-export MYSTIC_HAL_INTERNAL_EXPORT ArchitectureVendor GetArchitectureVendor() noexcept;
+export MYSTIC_HAL_API ArchitectureVendor GetArchitectureVendor() noexcept;
 
 /// @brief Retrieves the brand string of the CPU at runtime.
 /// @return A string representing the brand of the CPU.
-export MYSTIC_HAL_INTERNAL_EXPORT detail::InternalString64 GetArchitectureBrandString() noexcept;
+export MYSTIC_HAL_API detail::InternalString64 GetArchitectureBrandString() noexcept;
 
 /// @brief Retrieves the model information of the CPU at runtime.
 /// @return An ArchitectureModelInfo struct containing the model, family, and stepping of the CPU.
-export MYSTIC_HAL_INTERNAL_EXPORT ArchitectureModelInfo GetArchitectureModelInfo() noexcept;
+export MYSTIC_HAL_API ArchitectureModelInfo GetArchitectureModelInfo() noexcept;
 
 /// @brief Retrieves the complete vendor information of the CPU at runtime.
 /// @return An ArchitectureVendorInfo struct containing the vendor, brand string, and model
 /// information of the CPU.
-export MYSTIC_HAL_INTERNAL_EXPORT ArchitectureVendorInfo GetArchitectureVendorInfo() noexcept;
+export MYSTIC_HAL_API ArchitectureVendorInfo GetArchitectureVendorInfo() noexcept;
 
 }  // namespace runtime
 

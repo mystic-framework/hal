@@ -38,7 +38,7 @@
 
 module;
 
-#include "hal/hal_export_marker.hpp"
+#include "hal/api.hpp"
 
 export module mystic.hal.architecture_detection:cache;
 
@@ -74,7 +74,7 @@ export enum class CacheType : detail::u8 {
 /// @brief Struct representing information about one cache kind (a level and type pair).
 /// @note Size, line size and associativity describe a single cache instance, not the total
 /// across all cores.
-export struct MYSTIC_HAL_INTERNAL_EXPORT CacheInfo {
+export struct MYSTIC_HAL_API CacheInfo {
   CacheLevel level = CacheLevel::kUnknown;  ///< Cache level (L1, L2, L3, L4)
   CacheType type = CacheType::kUnknown;     ///< Cache type (Data, Instruction, Unified)
   detail::i32 size = -1;                    ///< Size of one cache instance in bytes
@@ -99,7 +99,7 @@ export struct MYSTIC_HAL_INTERNAL_EXPORT CacheInfo {
 /// - Entries with the same (level, type) have disjoint cores_mask.
 /// - Entries are sorted by that five-field key, in that order.
 /// - Entries at index >= cache_count are default-initialized.
-export struct MYSTIC_HAL_INTERNAL_EXPORT ArchitectureCacheInfo {
+export struct MYSTIC_HAL_API ArchitectureCacheInfo {
   /// Whether all information was queried successfully. If false, some information may be missing
   /// or inaccurate.
   bool complete = false;
@@ -113,8 +113,7 @@ export struct MYSTIC_HAL_INTERNAL_EXPORT ArchitectureCacheInfo {
 /// @brief Converts a CacheLevel enum value to its corresponding string representation.
 /// @param level The CacheLevel enum value to convert.
 /// @return A string representation of the cache level.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
-    CacheLevel level) noexcept {
+export MYSTIC_HAL_API constexpr detail::InternalString32 ToString(CacheLevel level) noexcept {
   switch (level) {
     case CacheLevel::kL1:
       return "L1";
@@ -133,8 +132,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
 /// @brief Converts a CacheType enum value to its corresponding string representation.
 /// @param type The CacheType enum value to convert.
 /// @return A string representation of the cache type.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
-    CacheType type) noexcept {
+export MYSTIC_HAL_API constexpr detail::InternalString32 ToString(CacheType type) noexcept {
   switch (type) {
     case CacheType::kData:
       return "Data";
@@ -153,8 +151,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
 /// @return A string representation of the cache information in the format:
 /// "Level: <level>, Type: <type>, Size: <size> bytes, Line Size: <line_size> bytes, Associativity:
 /// <associativity>, Cores Count: <cores_count>"
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString128 ToString(
-    const CacheInfo& info) noexcept {
+export MYSTIC_HAL_API constexpr detail::InternalString128 ToString(const CacheInfo& info) noexcept {
   detail::InternalString128 result;
   result.Append("Level: ", ToString(info.level), ", ");
   result.Append("Type: ", ToString(info.type), ", ");
@@ -172,7 +169,7 @@ namespace runtime {
 
 /// @brief Queries the cache information of the CPU at runtime.
 /// @return An ArchitectureCacheInfo struct containing the cache information.
-export MYSTIC_HAL_INTERNAL_EXPORT ArchitectureCacheInfo GetArchitectureCacheInfo() noexcept;
+export MYSTIC_HAL_API ArchitectureCacheInfo GetArchitectureCacheInfo() noexcept;
 
 }  // namespace runtime
 

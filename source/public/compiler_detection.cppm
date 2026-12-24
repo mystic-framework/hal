@@ -32,7 +32,7 @@
 module;
 
 #include "hal/compiler_detection_macros.hpp"
-#include "hal/hal_export_marker.hpp"
+#include "hal/api.hpp"
 
 export module mystic.hal.compiler_detection;
 
@@ -56,14 +56,14 @@ export enum class Compiler : detail::u8 {
 /// - Clang: MM.mm.PP
 /// - GCC: MM.mm.PP
 /// - Intel: MMMM.mm.PP
-export struct MYSTIC_HAL_INTERNAL_EXPORT CompilerVersion {
+export struct MYSTIC_HAL_API CompilerVersion {
   int major = 0;  ///< Major version number.
   int minor = 0;  ///< Minor version number.
   int patch = 0;  ///< Patch version number.
 };
 
 /// @brief Compiler information struct that holds the compiler type and version.
-export struct MYSTIC_HAL_INTERNAL_EXPORT CompilerInfo {
+export struct MYSTIC_HAL_API CompilerInfo {
   Compiler compiler = Compiler::kUnknown;
   CompilerVersion version = {
       .major = 0,
@@ -77,8 +77,7 @@ export struct MYSTIC_HAL_INTERNAL_EXPORT CompilerInfo {
 /// @brief Converts a Compiler enum value to its corresponding string representation.
 /// @param compiler The Compiler enum value to convert.
 /// @return A string representation of the compiler.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
-    Compiler compiler) noexcept {
+export MYSTIC_HAL_API constexpr detail::InternalString32 ToString(Compiler compiler) noexcept {
   switch (compiler) {
     case Compiler::kMsvc:
       return "MSVC";
@@ -96,7 +95,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
 /// @brief Converts a CompilerVersion struct to its corresponding string representation.
 /// @param version The CompilerVersion struct to convert.
 /// @return A string representation of the compiler version in the format "Major.Minor.Patch
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
+export MYSTIC_HAL_API constexpr detail::InternalString32 ToString(
     const CompilerVersion& version) noexcept {
   detail::InternalString32 result;
   result.Append(version.major, ".", version.minor, ".", version.patch);
@@ -106,7 +105,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
 /// @brief Converts a CompilerInfo struct to its corresponding string representation.
 /// @param info The CompilerInfo struct to convert.
 /// @return A string representation of the compiler information in the format "Compiler Version".
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString64 ToString(
+export MYSTIC_HAL_API constexpr detail::InternalString64 ToString(
     const CompilerInfo& info) noexcept {
   detail::InternalString64 result;
   result.Append(ToString(info.compiler), " Version: ", ToString(info.version));
@@ -117,7 +116,7 @@ namespace compile_time {
 
 /// @brief Returns the detected compiler at compile time.
 /// @return The detected compiler as a Compiler enum value.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr Compiler GetCompiler() noexcept {
+export MYSTIC_HAL_API constexpr Compiler GetCompiler() noexcept {
 #if MYSTIC_COMPILER == MYSTIC_COMPILER_MSVC
   return Compiler::kMsvc;
 #elif MYSTIC_COMPILER == MYSTIC_COMPILER_CLANG
@@ -133,7 +132,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr Compiler GetCompiler() noexcept {
 
 /// @brief Returns the detected compiler version at compile time.
 /// @return The detected compiler version as a CompilerVersion struct.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr CompilerVersion GetCompilerVersion() noexcept {
+export MYSTIC_HAL_API constexpr CompilerVersion GetCompilerVersion() noexcept {
   return CompilerVersion{
       .major = MYSTIC_COMPILER_VERSION_MAJOR,
       .minor = MYSTIC_COMPILER_VERSION_MINOR,
@@ -143,7 +142,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr CompilerVersion GetCompilerVersion()
 
 /// @brief Returns the detected compiler information at compile time.
 /// @return The detected compiler information as a CompilerInfo struct.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr CompilerInfo GetCompilerInfo() noexcept {
+export MYSTIC_HAL_API constexpr CompilerInfo GetCompilerInfo() noexcept {
   CompilerInfo info;
   info.compiler = GetCompiler();
   info.version = GetCompilerVersion();
@@ -152,7 +151,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr CompilerInfo GetCompilerInfo() noexc
 
 /// @brief Returns the detected full compiler version integer at compile time.
 /// @return The detected full compiler version as an integer.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr int GetCompilerVersionAsInt() noexcept {
+export MYSTIC_HAL_API constexpr int GetCompilerVersionAsInt() noexcept {
   return MYSTIC_COMPILER_VERSION;
 }
 

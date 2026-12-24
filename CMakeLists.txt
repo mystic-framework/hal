@@ -94,7 +94,8 @@ endif()
 # Export Controls
 include(MysticExports)
 mystic_exports(mystic_hal
-  MACRO_NAME "MYSTICHAL_EXPORTS"
+  EXPORT_MACRO_NAME "MYSTIC_HAL_EXPORTS"
+  STATIC_MACRO_NAME "MYSTIC_HAL_STATIC"
 )
 
 # Testing

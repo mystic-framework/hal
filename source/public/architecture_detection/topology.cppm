@@ -43,7 +43,7 @@
 
 module;
 
-#include "hal/hal_export_marker.hpp"
+#include "hal/api.hpp"
 
 export module mystic.hal.architecture_detection:topology;
 
@@ -74,7 +74,7 @@ export enum class CoreClass : detail::u8 {
 
 /// @brief Struct representing summary of all CPU cores.
 /// @note These are true counts, they are not capped by kMaxLogicalCores.
-export struct MYSTIC_HAL_INTERNAL_EXPORT CoreSummary {
+export struct MYSTIC_HAL_API CoreSummary {
   detail::i16 cores = -1;          ///< Physical cores
   detail::i16 logical_cores = -1;  ///< Logical cores (hardware threads)
   detail::i16 sockets = -1;        ///< CPU sockets
@@ -86,7 +86,7 @@ export struct MYSTIC_HAL_INTERNAL_EXPORT CoreSummary {
 
 /// @brief Struct representing CPU logical core counts.
 /// @note These are true counts, they are not capped by kMaxLogicalCores.
-export struct MYSTIC_HAL_INTERNAL_EXPORT LogicalCoreCounts {
+export struct MYSTIC_HAL_API LogicalCoreCounts {
   detail::i16 present = -1;  ///< Number of logical cores present in the hardware
   detail::i16 online = -1;   ///< Number of logical cores that are powered on
   /// Number of logical cores this process may run on. It honors affinity masks.
@@ -94,7 +94,7 @@ export struct MYSTIC_HAL_INTERNAL_EXPORT LogicalCoreCounts {
 };
 
 /// @brief Struct representing all cores of same class.
-export struct MYSTIC_HAL_INTERNAL_EXPORT CoreClassInfo {
+export struct MYSTIC_HAL_API CoreClassInfo {
   CoreClass type = CoreClass::kUnknown;  ///< Core class
   detail::i16 cores = -1;                ///< Number of cores of this class
   detail::i16 logical_cores = -1;        ///< Number of logical cores of this class
@@ -104,7 +104,7 @@ export struct MYSTIC_HAL_INTERNAL_EXPORT CoreClassInfo {
 /// @brief Struct representing hybrid core information of the CPU.
 /// @note The sum of classes[N].cores should be equal to CoreSummary.cores and the sum of
 /// classes[N].logical_cores should be equal to CoreSummary.logical_cores.
-export struct MYSTIC_HAL_INTERNAL_EXPORT HybridCoreSummary {
+export struct MYSTIC_HAL_API HybridCoreSummary {
   bool hybrid = false;          ///< Indicates if the CPU has hybrid cores (class_count > 1)
   detail::i8 class_count = -1;  ///< Number of core classes
   // NOLINTNEXTLINE(modernize-avoid-c-arrays)
@@ -112,7 +112,7 @@ export struct MYSTIC_HAL_INTERNAL_EXPORT HybridCoreSummary {
 };
 
 /// @brief Struct representing per logical core information of the CPU.
-export struct MYSTIC_HAL_INTERNAL_EXPORT LogicalCoreInfo {
+export struct MYSTIC_HAL_API LogicalCoreInfo {
   // For IDs and smt_index, -1 indicates invalid/unavailable information
   detail::i16 os_id = -1;                      ///< ID the OS uses for this logical core
   detail::i16 core_id = -1;                    ///< Physical core ID
@@ -170,7 +170,7 @@ export struct MYSTIC_HAL_INTERNAL_EXPORT LogicalCoreInfo {
 /// - Every `die_id` has only one parent (`socket_id`)
 /// - Every `core_id` has only one parent (`socket_id` and `die_id`)
 /// - Every SMT sibling shares `core_class` and `numa_id`
-export struct MYSTIC_HAL_INTERNAL_EXPORT ArchitectureTopologyInfo {
+export struct MYSTIC_HAL_API ArchitectureTopologyInfo {
   // Source information
   /// Indicates if the topology information is complete.
   ///
@@ -216,8 +216,7 @@ export struct MYSTIC_HAL_INTERNAL_EXPORT ArchitectureTopologyInfo {
 /// @brief Converts a CoreClass enum value to its corresponding string representation.
 /// @param core_class The CoreClass enum value to convert.
 /// @return A string representation of the core class.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
-    CoreClass core_class) noexcept {
+export MYSTIC_HAL_API constexpr detail::InternalString32 ToString(CoreClass core_class) noexcept {
   switch (core_class) {
     case CoreClass::kPerformance:
       return "Performance";
@@ -236,7 +235,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
 /// @return A string representation of the core summary in the format:
 /// "Cores: <cores>, Logical Cores: <logical_cores>, Sockets: <sockets>, Dies: <dies>, NUMA Nodes:
 /// <numa_nodes>, SMT: <smt_supported>/<smt_enabled>"
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString128 ToString(
+export MYSTIC_HAL_API constexpr detail::InternalString128 ToString(
     const CoreSummary& summary) noexcept {
   detail::InternalString128 result;
   result.Append("Cores: ").AppendId(summary.cores);
@@ -257,7 +256,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString128 ToString(
 /// @param counts The LogicalCoreCounts struct to convert.
 /// @return A string representation of the logical core counts in the format:
 /// "Present: <present>, Online: <online>, Usable: <usable>"
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString64 ToString(
+export MYSTIC_HAL_API constexpr detail::InternalString64 ToString(
     const LogicalCoreCounts& counts) noexcept {
   detail::InternalString64 result;
   result.Append("Present: ").AppendId(counts.present);
@@ -270,7 +269,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString64 ToString(
 /// @param info The CoreClassInfo struct to convert.
 /// @return A string representation of the core class information in the format:
 /// "<CoreClass>: <cores> Cores, <logical_cores> Logical Cores, Capacity: <relative_capacity>"
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString64 ToString(
+export MYSTIC_HAL_API constexpr detail::InternalString64 ToString(
     const CoreClassInfo& info) noexcept {
   detail::InternalString64 result;
   result.Append(ToString(info.type), ": ");
@@ -287,7 +286,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString64 ToString(
 ///
 /// @note Per-class information is not included in this string representation as it would easily
 /// overflow the buffer. Use ToString(CoreClassInfo) for that.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
+export MYSTIC_HAL_API constexpr detail::InternalString32 ToString(
     const HybridCoreSummary& summary) noexcept {
   detail::InternalString32 result;
   if (summary.hybrid) {
@@ -303,7 +302,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
 /// @return A string representation of the logical core information in the format:
 /// "OS ID: <os_id>, Core ID: <core_id>, Socket ID: <socket_id>, Die ID: <die_id>, NUMA ID:
 /// <numa_id>, Class: <core_class>, SMT Index: <smt_index>"
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString128 ToString(
+export MYSTIC_HAL_API constexpr detail::InternalString128 ToString(
     const LogicalCoreInfo& info) noexcept {
   detail::InternalString128 result;
   result.Append("OS ID: ").AppendId(info.os_id);
@@ -329,11 +328,11 @@ namespace detail {
 
 /// @brief Queries the architecture topology information of the CPU.
 /// @return ArchitectureTopologyInfo struct containing the queried CPU topology information.
-export MYSTIC_HAL_INTERNAL_EXPORT ArchitectureTopologyInfo QueryTopology() noexcept;
+export MYSTIC_HAL_API ArchitectureTopologyInfo QueryTopology() noexcept;
 
 /// @brief Returns a cached reference to the architecture topology information of the CPU.
 /// @return A constant reference to the ArchitectureTopologyInfo struct.
-export MYSTIC_HAL_INTERNAL_EXPORT const ArchitectureTopologyInfo& GetCachedTopology() noexcept {
+export MYSTIC_HAL_API const ArchitectureTopologyInfo& GetCachedTopology() noexcept {
   static const ArchitectureTopologyInfo kCachedInfo = QueryTopology();
   return kCachedInfo;
 }
@@ -344,39 +343,38 @@ namespace runtime {
 
 /// @brief Returns whether the topology information is complete and accurate.
 /// @return True if the topology information is complete, false otherwise.
-export MYSTIC_HAL_INTERNAL_EXPORT bool IsTopologyInfoComplete() noexcept {
+export MYSTIC_HAL_API bool IsTopologyInfoComplete() noexcept {
   return detail::GetCachedTopology().complete;
 }
 
 /// @brief Returns whether a hypervisor is present on the system.
 /// @return True if a hypervisor is present, false otherwise.
-export MYSTIC_HAL_INTERNAL_EXPORT bool IsHypervisorPresent() noexcept {
+export MYSTIC_HAL_API bool IsHypervisorPresent() noexcept {
   return detail::GetCachedTopology().hypervisor_present;
 }
 
 /// @brief Returns the summary of all CPU cores.
 /// @return CoreSummary struct containing the summary of all CPU cores.
-export MYSTIC_HAL_INTERNAL_EXPORT CoreSummary GetCoreSummary() noexcept {
+export MYSTIC_HAL_API CoreSummary GetCoreSummary() noexcept {
   return detail::GetCachedTopology().core_summary;
 }
 
 /// @brief Returns the logical core counts of the CPU.
 /// @return LogicalCoreCounts struct containing the logical core counts.
-export MYSTIC_HAL_INTERNAL_EXPORT LogicalCoreCounts GetLogicalCoreCounts() noexcept {
+export MYSTIC_HAL_API LogicalCoreCounts GetLogicalCoreCounts() noexcept {
   return detail::GetCachedTopology().logical_core_counts;
 }
 
 /// @brief Returns the hybrid core summary of the CPU.
 /// @return HybridCoreSummary struct containing the hybrid core summary.
-export MYSTIC_HAL_INTERNAL_EXPORT HybridCoreSummary GetHybridCoreSummary() noexcept {
+export MYSTIC_HAL_API HybridCoreSummary GetHybridCoreSummary() noexcept {
   return detail::GetCachedTopology().hybrid_core_summary;
 }
 
 /// @brief Returns the architecture topology information of the CPU.
 /// @return A constant reference to the ArchitectureTopologyInfo struct containing the CPU topology
 /// information.
-export MYSTIC_HAL_INTERNAL_EXPORT const ArchitectureTopologyInfo&
-GetArchitectureTopologyInfo() noexcept {
+export MYSTIC_HAL_API const ArchitectureTopologyInfo& GetArchitectureTopologyInfo() noexcept {
   return detail::GetCachedTopology();
 }
 

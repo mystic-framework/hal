@@ -32,7 +32,7 @@
 module;
 
 #include "hal/simd_detection_macros.hpp"
-#include "hal/hal_export_marker.hpp"
+#include "hal/api.hpp"
 
 export module mystic.hal.simd_detection;
 
@@ -59,7 +59,7 @@ export enum class Simd : detail::u8 {
 /// @brief Converts a Simd enum value to its corresponding string representation.
 /// @param simd The Simd enum value to convert.
 /// @return A string representation of the Simd instruction set.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(Simd simd) noexcept {
+export MYSTIC_HAL_API constexpr detail::InternalString32 ToString(Simd simd) noexcept {
   switch (simd) {
     case Simd::kSse:
       return "SSE";
@@ -89,7 +89,7 @@ namespace compile_time {
 
 /// @brief Returns the Simd instruction set detected at compile time.
 /// @return The detected Simd instruction at compile time.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr Simd GetSimd() noexcept {
+export MYSTIC_HAL_API constexpr Simd GetSimd() noexcept {
 #if MYSTIC_SIMD == MYSTIC_SIMD_AVX512
   return Simd::kAvx512;
 #elif MYSTIC_SIMD == MYSTIC_SIMD_AVX2
@@ -119,7 +119,7 @@ namespace runtime {
 
 /// @brief Returns the Simd instruction set detected at runtime.
 /// @return The detected Simd instruction at runtime.
-export MYSTIC_HAL_INTERNAL_EXPORT Simd GetSimd() noexcept;
+export MYSTIC_HAL_API Simd GetSimd() noexcept;
 
 }  // namespace runtime
 

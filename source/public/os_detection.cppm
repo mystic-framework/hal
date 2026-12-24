@@ -31,7 +31,7 @@
 
 module;
 
-#include "hal/hal_export_marker.hpp"
+#include "hal/api.hpp"
 #include "hal/os_detection_macros.hpp"
 
 export module mystic.hal.os_detection;
@@ -108,7 +108,7 @@ export using OperatingSystemVariant = LinuxVariant;
 /// @brief Struct to represent the OS version information.
 /// On Windows, the version is represented as Major.Minor.Build, while on Linux, it is represented
 /// as Major.Minor.Patch.
-export struct MYSTIC_HAL_INTERNAL_EXPORT OperatingSystemVersion {
+export struct MYSTIC_HAL_API OperatingSystemVersion {
   int major = 0;  ///< Major version number.
   int minor = 0;  ///< Minor version number.
   int patch = 0;  ///< Patch version number (only relevant for Linux. In Windows, it is set to 0.)
@@ -116,7 +116,7 @@ export struct MYSTIC_HAL_INTERNAL_EXPORT OperatingSystemVersion {
 };
 
 /// @brief Operating system information.
-export struct MYSTIC_HAL_INTERNAL_EXPORT OperatingSystemInfo {
+export struct MYSTIC_HAL_API OperatingSystemInfo {
   OperatingSystem os = OperatingSystem::kUnknown;
   OperatingSystemVariant variant = static_cast<OperatingSystemVariant>(0);
   OperatingSystemVersion version = {
@@ -132,8 +132,7 @@ export struct MYSTIC_HAL_INTERNAL_EXPORT OperatingSystemInfo {
 /// @brief Converts the OperatingSystem enum to a string representation.
 /// @param os The operating system enum value.
 /// @return A string representation of the operating system.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
-    OperatingSystem os) noexcept {
+export MYSTIC_HAL_API constexpr detail::InternalString32 ToString(OperatingSystem os) noexcept {
   switch (os) {
     case OperatingSystem::kWindows:
       return "Windows";
@@ -150,8 +149,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
 /// @brief Converts the WindowsVariant enum to a string representation.
 /// @param variant The Windows variant enum value.
 /// @return A string representation of the Windows variant.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
-    WindowsVariant variant) noexcept {
+export MYSTIC_HAL_API constexpr detail::InternalString32 ToString(WindowsVariant variant) noexcept {
   switch (variant) {
     case WindowsVariant::kWindows7:
       return "Windows 7";
@@ -186,8 +184,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
 /// @brief Converts the LinuxVariant enum to a string representation.
 /// @param variant The Linux variant enum value.
 /// @return A string representation of the Linux variant.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
-    LinuxVariant variant) noexcept {
+export MYSTIC_HAL_API constexpr detail::InternalString32 ToString(LinuxVariant variant) noexcept {
   switch (variant) {
     case LinuxVariant::kDebian:
       return "Debian";
@@ -234,7 +231,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
 /// @brief Converts the OperatingSystemVersion struct to a string representation.
 /// @param version The OperatingSystemVersion struct.
 /// @return A string representation of the operating system version.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
+export MYSTIC_HAL_API constexpr detail::InternalString32 ToString(
     const OperatingSystemVersion& version) noexcept {
   detail::InternalString32 result;
   result.Append(version.major, ".", version.minor, ".");
@@ -251,7 +248,7 @@ export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
 /// @brief Converts the OperatingSystemInfo struct to a string representation.
 /// @param info The OperatingSystemInfo struct.
 /// @return A string representation of the operating system information.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString128 ToString(
+export MYSTIC_HAL_API constexpr detail::InternalString128 ToString(
     const OperatingSystemInfo& info) noexcept {
   detail::InternalString128 result;
 
@@ -265,7 +262,7 @@ namespace compile_time {
 
 /// @brief Returns the operating system type at compile time.
 /// @return The operating system type.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr OperatingSystem GetOperatingSystem() noexcept {
+export MYSTIC_HAL_API constexpr OperatingSystem GetOperatingSystem() noexcept {
 #if MYSTIC_OS == MYSTIC_OS_WINDOWS
   return OperatingSystem::kWindows;
 #elif MYSTIC_OS == MYSTIC_OS_MACOS
@@ -284,21 +281,21 @@ namespace runtime {
 /// @brief Returns the operating system type at runtime. (This is same as compile time, since the
 /// underlying OS cannot change at runtime.)
 /// @return The operating system type.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr OperatingSystem GetOperatingSystem() noexcept {
+export MYSTIC_HAL_API constexpr OperatingSystem GetOperatingSystem() noexcept {
   return compile_time::GetOperatingSystem();
 }
 
 /// @brief Returns the operating system version at runtime.
 /// @return The operating system version.
-export MYSTIC_HAL_INTERNAL_EXPORT OperatingSystemVersion GetOperatingSystemVersion() noexcept;
+export MYSTIC_HAL_API OperatingSystemVersion GetOperatingSystemVersion() noexcept;
 
 /// @brief Returns the operating system variant at runtime.
 /// @return The operating system variant.
-export MYSTIC_HAL_INTERNAL_EXPORT OperatingSystemVariant GetOperatingSystemVariant() noexcept;
+export MYSTIC_HAL_API OperatingSystemVariant GetOperatingSystemVariant() noexcept;
 
 /// @brief Returns the operating system information at runtime.
 /// @return The operating system information.
-export MYSTIC_HAL_INTERNAL_EXPORT OperatingSystemInfo GetOperatingSystemInfo() noexcept;
+export MYSTIC_HAL_API OperatingSystemInfo GetOperatingSystemInfo() noexcept;
 
 }  // namespace runtime
 

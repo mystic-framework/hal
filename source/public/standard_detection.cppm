@@ -23,7 +23,7 @@
 
 module;
 
-#include "hal/hal_export_marker.hpp"
+#include "hal/api.hpp"
 #include "hal/standard_detection_macros.hpp"
 
 export module mystic.hal.standard_detection;
@@ -49,8 +49,7 @@ export enum class Standard : detail::u8 {
 /// @brief Converts a Standard enum value to its corresponding string representation.
 /// @param standard The Standard enum value to convert.
 /// @return A string representation of the Standard enum value.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr detail::InternalString32 ToString(
-    Standard standard) noexcept {
+export MYSTIC_HAL_API constexpr detail::InternalString32 ToString(Standard standard) noexcept {
   switch (standard) {
     case Standard::k03:
       return "C++03";
@@ -76,7 +75,7 @@ namespace compile_time {
 
 /// @brief Detects the C++ standard version at compile time.
 /// @return The detected C++ standard version as a Standard enum value.
-export MYSTIC_HAL_INTERNAL_EXPORT constexpr Standard GetStandard() noexcept {
+export MYSTIC_HAL_API constexpr Standard GetStandard() noexcept {
 #if MYSTIC_STANDARD == MYSTIC_STANDARD_03
   return Standard::k03;
 #elif MYSTIC_STANDARD == MYSTIC_STANDARD_11

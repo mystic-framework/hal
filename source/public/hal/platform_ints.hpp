@@ -88,7 +88,7 @@
 #define MYSTIC_HAL_PUBLIC_HAL_PLATFORM_INTS_HPP_
 
 #include "hal/compiler_detection_macros.hpp"
-#include "hal/hal_export_marker.hpp"
+#include "hal/api.hpp"
 
 /// Signed Integer Types
 #if MYSTIC_COMPILER == MYSTIC_COMPILER_GCC || MYSTIC_COMPILER == MYSTIC_COMPILER_CLANG
@@ -169,12 +169,12 @@ namespace mystic::detail {
 using MaxAlign = double;
 #elif MYSTIC_COMPILER == MYSTIC_COMPILER_GCC || MYSTIC_COMPILER == MYSTIC_COMPILER_CLANG
 // Match GCC and Clang's definition
-struct MYSTIC_HAL_INTERNAL_EXPORT MaxAlign {
+struct MYSTIC_HAL_API MaxAlign {
   long long max_align_dummy1 __attribute__((__aligned__(__alignof__(long long))));  // NOLINT
   long double max_align_dummy2 __attribute__((__aligned__(__alignof__(long double))));
 };
 #else
-union MYSTIC_HAL_INTERNAL_EXPORT MaxAlign {
+union MYSTIC_HAL_API MaxAlign {
   long long max_align_dummy1;
   long double max_align_dummy2;
   void* max_align_dummy3;
