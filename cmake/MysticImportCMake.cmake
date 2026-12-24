@@ -84,11 +84,11 @@ function(mystic_import_cmake)
   # Call FetchContent to make the Mystic CMake module available
   include(FetchContent)
   FetchContent_Declare(
-    mystic_cmake
+    mysticcmake
     SOURCE_DIR "${SRC_DIR}"
   )
-  FetchContent_MakeAvailable(mystic_cmake)
+  FetchContent_MakeAvailable(mysticcmake)
 
   # Append the Mystic CMake module path to CMAKE_MODULE_PATH
-  set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${mystic_cmake_SOURCE_DIR}/modules" PARENT_SCOPE)
+  set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${mysticcmake_SOURCE_DIR}/modules" PARENT_SCOPE)
 endfunction()
