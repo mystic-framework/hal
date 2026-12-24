@@ -24,7 +24,7 @@ module;
 #include <fcntl.h>
 #include <unistd.h>
 
-#include "hal/platform_ints.hpp"
+#include "hal/platform_types.hpp"
 
 export module mystic.hal.architecture_detection:parser_helpers;
 

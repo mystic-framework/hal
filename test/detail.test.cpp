@@ -17,7 +17,7 @@
 /// @brief This file contains unit tests for the HAL detail module (string helpers,
 ///        InternalString, and Sort).
 ///
-/// @note Tests for integer types are in `test/platform_ints.test.cpp` and not here.
+/// @note Tests for integer types are in `test/platform_types.test.cpp` and not here.
 ///
 /// @author thedevmystic (Surya) <thedevmystic@gmail.com>
 /// @license Apache-2.0

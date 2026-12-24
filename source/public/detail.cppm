@@ -21,7 +21,7 @@
 
 module;
 
-#include "hal/platform_ints.hpp"
+#include "hal/platform_types.hpp"
 #include "hal/api.hpp"
 
 export module mystic.hal.detail;

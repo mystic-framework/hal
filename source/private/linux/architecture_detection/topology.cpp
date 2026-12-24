@@ -28,7 +28,7 @@ module;
 
 #include <cerrno>
 
-#include "hal/platform_ints.hpp"
+#include "hal/platform_types.hpp"
 
 module mystic.hal.architecture_detection;
 import :topology;

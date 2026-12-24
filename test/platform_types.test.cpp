@@ -13,8 +13,8 @@
 /// See the License for the specific language governing permissions and
 /// limitations under the License.
 /// ------------------------------------------------------------------------------------------------
-/// @file platform_ints.test.cpp
-/// @brief This file contains unit tests for the platform integer macros.
+/// @file platform_types.test.cpp
+/// @brief This file contains unit tests for the platform type macros.
 /// @author thedevmystic (Surya) <thedevmystic@gmail.com>
 /// @license Apache-2.0
 /// ------------------------------------------------------------------------------------------------
@@ -26,10 +26,10 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include "hal/platform_ints.hpp"
+#include "hal/platform_types.hpp"
 
-// The platform integer macros are only defined for 64-bit platforms.
-static_assert(sizeof(void*) == 8, "platform_ints.hpp supports 64-bit platforms only");
+// The platform type macros are only defined for 64-bit platforms.
+static_assert(sizeof(void*) == 8, "platform_types.hpp supports 64-bit platforms only");
 
 namespace {
 
@@ -48,7 +48,7 @@ constexpr std::uint64_t AsUnsigned(T value) {
 }  // namespace
 
 TEST_CASE("Signed integer types have correct size and signedness.",
-          "[mystic][hal][platform_ints][signed_types]") {
+          "[mystic][hal][platform_types][signed_types]") {
   SECTION("MYSTIC_INT8") {
     static_assert(sizeof(MYSTIC_INT8) == 1);
     static_assert(std::is_signed_v<MYSTIC_INT8>);
@@ -79,7 +79,7 @@ TEST_CASE("Signed integer types have correct size and signedness.",
 }
 
 TEST_CASE("Unsigned integer types have correct size and signedness.",
-          "[mystic][hal][platform_ints][unsigned_types]") {
+          "[mystic][hal][platform_types][unsigned_types]") {
   SECTION("MYSTIC_UINT8") {
     static_assert(sizeof(MYSTIC_UINT8) == 1);
     static_assert(std::is_unsigned_v<MYSTIC_UINT8>);
@@ -110,7 +110,7 @@ TEST_CASE("Unsigned integer types have correct size and signedness.",
 }
 
 TEST_CASE("Signed integer limits match std::numeric_limits.",
-          "[mystic][hal][platform_ints][signed_limits]") {
+          "[mystic][hal][platform_types][signed_limits]") {
   SECTION("int8") {
     static_assert(AsSigned(MYSTIC_INT8_MIN) == AsSigned(std::numeric_limits<MYSTIC_INT8>::min()));
     static_assert(AsSigned(MYSTIC_INT8_MAX) == AsSigned(std::numeric_limits<MYSTIC_INT8>::max()));
@@ -148,7 +148,7 @@ TEST_CASE("Signed integer limits match std::numeric_limits.",
 }
 
 TEST_CASE("Unsigned integer limits match std::numeric_limits.",
-          "[mystic][hal][platform_ints][unsigned_limits]") {
+          "[mystic][hal][platform_types][unsigned_limits]") {
   SECTION("uint8") {
     static_assert(AsUnsigned(MYSTIC_UINT8_MAX) ==
                   AsUnsigned(std::numeric_limits<MYSTIC_UINT8>::max()));
@@ -182,7 +182,7 @@ TEST_CASE("Unsigned integer limits match std::numeric_limits.",
 }
 
 TEST_CASE("Maximum integer types are 64-bit with correct limits.",
-          "[mystic][hal][platform_ints][intmax]") {
+          "[mystic][hal][platform_types][intmax]") {
   static_assert(sizeof(MYSTIC_INTMAX) == 8);
   static_assert(std::is_signed_v<MYSTIC_INTMAX>);
   static_assert(sizeof(MYSTIC_UINTMAX) == 8);
@@ -198,7 +198,7 @@ TEST_CASE("Maximum integer types are 64-bit with correct limits.",
   REQUIRE(AsUnsigned(MYSTIC_UINTMAX_MAX) == AsUnsigned(std::numeric_limits<MYSTIC_UINTMAX>::max()));
 }
 
-TEST_CASE("Pointer integer types can hold a pointer.", "[mystic][hal][platform_ints][intptr]") {
+TEST_CASE("Pointer integer types can hold a pointer.", "[mystic][hal][platform_types][intptr]") {
   static_assert(sizeof(MYSTIC_INTPTR) == sizeof(void*));
   static_assert(std::is_signed_v<MYSTIC_INTPTR>);
   static_assert(sizeof(MYSTIC_UINTPTR) == sizeof(void*));
@@ -229,7 +229,7 @@ TEST_CASE("Pointer integer types can hold a pointer.", "[mystic][hal][platform_i
 }
 
 TEST_CASE("Pointer difference type is signed 64-bit with correct limits.",
-          "[mystic][hal][platform_ints][ptrdiff]") {
+          "[mystic][hal][platform_types][ptrdiff]") {
   static_assert(sizeof(MYSTIC_PTRDIFF) == 8);
   static_assert(std::is_signed_v<MYSTIC_PTRDIFF>);
   REQUIRE(sizeof(MYSTIC_PTRDIFF) == 8);
@@ -249,7 +249,7 @@ TEST_CASE("Pointer difference type is signed 64-bit with correct limits.",
 }
 
 TEST_CASE("Size type is unsigned 64-bit with correct limit.",
-          "[mystic][hal][platform_ints][size]") {
+          "[mystic][hal][platform_types][size]") {
   static_assert(sizeof(MYSTIC_SIZE) == 8);
   static_assert(std::is_unsigned_v<MYSTIC_SIZE>);
   REQUIRE(sizeof(MYSTIC_SIZE) == 8);
@@ -266,7 +266,7 @@ TEST_CASE("Size type is unsigned 64-bit with correct limit.",
 }
 
 TEST_CASE("MYSTIC_MAX_ALIGN satisfies maximum alignment requirements.",
-          "[mystic][hal][platform_ints][max_align]") {
+          "[mystic][hal][platform_types][max_align]") {
   static_assert(alignof(MYSTIC_MAX_ALIGN) >= alignof(std::max_align_t));
   static_assert(alignof(MYSTIC_MAX_ALIGN) >= alignof(std::int64_t));
   static_assert(alignof(MYSTIC_MAX_ALIGN) >= alignof(long double));
@@ -282,11 +282,70 @@ TEST_CASE("MYSTIC_MAX_ALIGN satisfies maximum alignment requirements.",
   REQUIRE(std::is_standard_layout_v<MYSTIC_MAX_ALIGN>);
 }
 
-TEST_CASE("MYSTIC_NULLTYPE is the nullptr type.", "[mystic][hal][platform_ints][nulltype]") {
+TEST_CASE("MYSTIC_NULLTYPE is the nullptr type.", "[mystic][hal][platform_types][nulltype]") {
   static_assert(std::is_same_v<MYSTIC_NULLTYPE, std::nullptr_t>);
   REQUIRE(std::is_same_v<MYSTIC_NULLTYPE, std::nullptr_t>);
 
   MYSTIC_NULLTYPE null_value = nullptr;
   int* ptr = null_value;
   REQUIRE(ptr == nullptr);
+}
+
+TEST_CASE("Floating-point types have correct type and size.",
+          "[mystic][hal][platform_types][float_types]") {
+  SECTION("MYSTIC_FLOAT32") {
+    static_assert(std::is_same_v<MYSTIC_FLOAT32, float>);
+    static_assert(sizeof(MYSTIC_FLOAT32) == 4);
+    REQUIRE(std::is_same_v<MYSTIC_FLOAT32, float>);
+    REQUIRE(sizeof(MYSTIC_FLOAT32) == 4);
+  }
+
+  SECTION("MYSTIC_FLOAT64") {
+    static_assert(std::is_same_v<MYSTIC_FLOAT64, double>);
+    static_assert(sizeof(MYSTIC_FLOAT64) == 8);
+    REQUIRE(std::is_same_v<MYSTIC_FLOAT64, double>);
+    REQUIRE(sizeof(MYSTIC_FLOAT64) == 8);
+  }
+}
+
+TEST_CASE("Floating-point limits match std::numeric_limits.",
+          "[mystic][hal][platform_types][float_limits]") {
+  // MIN is the smallest positive normalized value, the same meaning as numeric_limits::min().
+  SECTION("float32") {
+    static_assert(MYSTIC_FLOAT32_MIN == std::numeric_limits<MYSTIC_FLOAT32>::min());
+    static_assert(MYSTIC_FLOAT32_MAX == std::numeric_limits<MYSTIC_FLOAT32>::max());
+    REQUIRE(MYSTIC_FLOAT32_MIN == std::numeric_limits<MYSTIC_FLOAT32>::min());
+    REQUIRE(MYSTIC_FLOAT32_MAX == std::numeric_limits<MYSTIC_FLOAT32>::max());
+  }
+
+  SECTION("float64") {
+    static_assert(MYSTIC_FLOAT64_MIN == std::numeric_limits<MYSTIC_FLOAT64>::min());
+    static_assert(MYSTIC_FLOAT64_MAX == std::numeric_limits<MYSTIC_FLOAT64>::max());
+    REQUIRE(MYSTIC_FLOAT64_MIN == std::numeric_limits<MYSTIC_FLOAT64>::min());
+    REQUIRE(MYSTIC_FLOAT64_MAX == std::numeric_limits<MYSTIC_FLOAT64>::max());
+  }
+
+  SECTION("MIN is positive and strictly less than MAX") {
+    REQUIRE(MYSTIC_FLOAT32_MIN > 0.0F);
+    REQUIRE(MYSTIC_FLOAT64_MIN > 0.0);
+    REQUIRE(MYSTIC_FLOAT32_MIN < MYSTIC_FLOAT32_MAX);
+    REQUIRE(MYSTIC_FLOAT64_MIN < MYSTIC_FLOAT64_MAX);
+  }
+}
+
+TEST_CASE("Signed size type is signed 64-bit with correct limits.",
+          "[mystic][hal][platform_types][ssize]") {
+  static_assert(sizeof(MYSTIC_SSIZE) == 8);
+  static_assert(std::is_signed_v<MYSTIC_SSIZE>);
+  REQUIRE(sizeof(MYSTIC_SSIZE) == 8);
+  REQUIRE(std::is_signed_v<MYSTIC_SSIZE>);
+
+  REQUIRE(sizeof(MYSTIC_SSIZE) == sizeof(std::size_t));
+  REQUIRE(AsSigned(MYSTIC_SSIZE_MIN) == AsSigned(std::numeric_limits<MYSTIC_SSIZE>::min()));
+  REQUIRE(AsSigned(MYSTIC_SSIZE_MAX) == AsSigned(std::numeric_limits<MYSTIC_SSIZE>::max()));
+
+  SECTION("Can hold a negative value") {
+    MYSTIC_SSIZE size = -1;
+    REQUIRE(size < 0);
+  }
 }

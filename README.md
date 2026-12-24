@@ -57,7 +57,7 @@
 - **Architecture Detection.**
 - **SIMD Detection.**
 - **C++ Standard Detection.**
-- **Fixed-width Types:** platform-specific integer types.
+- **Fixed-width Types:** platform-specific types.
 
 # How to Use
 
