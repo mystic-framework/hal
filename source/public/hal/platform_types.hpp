@@ -215,42 +215,42 @@ static_assert(alignof(MYSTIC_MAX_ALIGN) >= alignof(long long), "MYSTIC_MAX_ALIGN
 
 /// Limits of Signed Integer Types
 // int8
-#define MYSTIC_INT8_MIN (MYSTIC_INT8)(-127 - 1)  // NOLINT
-#define MYSTIC_INT8_MAX (MYSTIC_INT8)127         // NOLINT
+#define MYSTIC_INT8_MIN static_cast<MYSTIC_INT8>(-127 - 1)
+#define MYSTIC_INT8_MAX static_cast<MYSTIC_INT8>(127)
 // int16
-#define MYSTIC_INT16_MIN (MYSTIC_INT16)(-32767 - 1)  // NOLINT
-#define MYSTIC_INT16_MAX (MYSTIC_INT16)32767         // NOLINT
+#define MYSTIC_INT16_MIN static_cast<MYSTIC_INT16>(-32767 - 1)
+#define MYSTIC_INT16_MAX static_cast<MYSTIC_INT16>(32767)
 // int32
-#define MYSTIC_INT32_MIN (MYSTIC_INT32)(-2147483647 - 1)  // NOLINT
-#define MYSTIC_INT32_MAX (MYSTIC_INT32)2147483647         // NOLINT
+#define MYSTIC_INT32_MIN static_cast<MYSTIC_INT32>(-2147483647 - 1)
+#define MYSTIC_INT32_MAX static_cast<MYSTIC_INT32>(2147483647)
 // int64
-#define MYSTIC_INT64_MIN (MYSTIC_INT64)(-9223372036854775807LL - 1)  // NOLINT
-#define MYSTIC_INT64_MAX (MYSTIC_INT64)9223372036854775807LL         // NOLINT
+#define MYSTIC_INT64_MIN static_cast<MYSTIC_INT64>(-9223372036854775807LL - 1)
+#define MYSTIC_INT64_MAX static_cast<MYSTIC_INT64>(9223372036854775807LL)
 
 /// Limits for Unsigned Integer Types
 // uint8
-#define MYSTIC_UINT8_MAX (MYSTIC_UINT8)0xffU  // NOLINT
+#define MYSTIC_UINT8_MAX static_cast<MYSTIC_UINT8>(0xffU)
 // uint16
-#define MYSTIC_UINT16_MAX (MYSTIC_UINT16)0xffffU  // NOLINT
+#define MYSTIC_UINT16_MAX static_cast<MYSTIC_UINT16>(0xffffU)
 // uint32
-#define MYSTIC_UINT32_MAX (MYSTIC_UINT32)0xffffffffU  // NOLINT
+#define MYSTIC_UINT32_MAX static_cast<MYSTIC_UINT32>(0xffffffffU)
 // uint64
-#define MYSTIC_UINT64_MAX (MYSTIC_UINT64)0xffffffffffffffffULL  // NOLINT
+#define MYSTIC_UINT64_MAX static_cast<MYSTIC_UINT64>(0xffffffffffffffffULL)
 
 /// Limits for Floating-point Types
 /// @note: Minimum values for floating-point types are defined as the smallest positive normalized
 /// value, not the most negative value. The most negative value can be obtained by negating the
 /// maximum value.
 #if MYSTIC_COMPILER == MYSTIC_COMPILER_GCC || MYSTIC_COMPILER == MYSTIC_COMPILER_CLANG
-#  define MYSTIC_FLOAT32_MIN (MYSTIC_FLOAT32)(__FLT_MIN__)  // NOLINT
-#  define MYSTIC_FLOAT32_MAX (MYSTIC_FLOAT32)(__FLT_MAX__)  // NOLINT
-#  define MYSTIC_FLOAT64_MIN (MYSTIC_FLOAT64)(__DBL_MIN__)  // NOLINT
-#  define MYSTIC_FLOAT64_MAX (MYSTIC_FLOAT64)(__DBL_MAX__)  // NOLINT
+#  define MYSTIC_FLOAT32_MIN static_cast<MYSTIC_FLOAT32>(__FLT_MIN__)
+#  define MYSTIC_FLOAT32_MAX static_cast<MYSTIC_FLOAT32>(__FLT_MAX__)
+#  define MYSTIC_FLOAT64_MIN static_cast<MYSTIC_FLOAT64>(__DBL_MIN__)
+#  define MYSTIC_FLOAT64_MAX static_cast<MYSTIC_FLOAT64>(__DBL_MAX__)
 #else
-#  define MYSTIC_FLOAT32_MIN (MYSTIC_FLOAT32)1.175494351e-38F         // NOLINT
-#  define MYSTIC_FLOAT32_MAX (MYSTIC_FLOAT32)3.402823466e+38F         // NOLINT
-#  define MYSTIC_FLOAT64_MIN (MYSTIC_FLOAT64)2.2250738585072014e-308  // NOLINT
-#  define MYSTIC_FLOAT64_MAX (MYSTIC_FLOAT64)1.7976931348623158e+308  // NOLINT
+#  define MYSTIC_FLOAT32_MIN static_cast<MYSTIC_FLOAT32>(1.175494351e-38F)
+#  define MYSTIC_FLOAT32_MAX static_cast<MYSTIC_FLOAT32>(3.402823466e+38F)
+#  define MYSTIC_FLOAT64_MIN static_cast<MYSTIC_FLOAT64>(2.2250738585072014e-308)
+#  define MYSTIC_FLOAT64_MAX static_cast<MYSTIC_FLOAT64>(1.7976931348623158e+308)
 #endif
 
 /// Limits for Maximum Integer Types
